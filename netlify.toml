@@ -1,12 +1,2 @@
 [build]
-  command = "node scripts/build.js"
   publish = "site"
-
-[build.environment]
-  NODE_VERSION = "22"
-
-# Never cache the data files, so a new upload shows up right away.
-[[headers]]
-  for = "/data/*"
-  [headers.values]
-    Cache-Control = "no-cache"
