@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 3: Pricing Intuition | Golden Valley Research</title>
+  <meta name="description" content="Options pricing intuition: intrinsic and extrinsic value, time decay, price bounds and put-call parity.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Golden Valley Research</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#8801;</button>
+      <ul class="nav-links">
+        <li><a href="/portfolio.html">Model Portfolio</a></li>
+        <li><a href="/cfa.html">CFA Notebook</a></li>
+        <li><a href="/options.html" aria-current="page">Options Lab</a></li>
+        <li><a href="/market-views.html">Market Views</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <p class="breadcrumb"><a href="/options.html">Options Lab</a> / Lesson 3</p>
+    <p class="eyebrow">Options Lesson 3</p>
+    <h1>Pricing intuition</h1>
+    <p class="lede">Every option price splits into what it is worth right now and what the market pays for the chance it ends up worth more. This lesson covers what drives each part, why time value decays the way it does, the limits arbitrage puts on prices, and put-call parity.</p>
+
+    <nav class="toc">
+      <p>In this lesson</p>
+      <ol>
+        <li><a href="#intrinsic">Intrinsic and extrinsic value</a></li>
+        <li><a href="#inputs">The six inputs</a></li>
+        <li><a href="#volatility">Why volatility raises calls and puts</a></li>
+        <li><a href="#atm">Time value peaks at the money</a></li>
+        <li><a href="#decay">The time-decay curve</a></li>
+        <li><a href="#bounds">Price bounds</a></li>
+        <li><a href="#parity">Put-call parity</a></li>
+        <li><a href="#market-makers">Market makers and rational pricing</a></li>
+        <li><a href="#check">Check yourself</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1 -->
+    <h2 id="intrinsic">1. Intrinsic and extrinsic value</h2>
+    <p><strong>The big idea:</strong> an option's price is what it would be worth if exercised right now (intrinsic value) plus what the market pays for the possibility it becomes worth more (extrinsic value, also called time value).</p>
+    <div class="math-block">\[ \text{Option price} = \text{Intrinsic value} + \text{Extrinsic value} \]</div>
+    <div class="math-block">\[ \text{Call intrinsic} = \max(0,\; S - K) \qquad \text{Put intrinsic} = \max(0,\; K - S) \]</div>
+    <p>Here \(S\) is the stock price and \(K\) is the strike. The \(\max(0, \ldots)\) is there because you never have to exercise, so intrinsic value can't go below zero.</p>
+    <div class="example">
+      <span class="label">Worked example</span>
+      Stock at $54, $50 call trading at $6.20. Intrinsic = $54 − $50 = $4.00. Extrinsic = $6.20 − $4.00 = $2.20. Exercising captures only the $4.00; selling the option captures all $6.20.
+    </div>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Split any option price</h3>
+      <div class="controls">
+        <label>Type
+          <select id="sp-type"><option value="call">Call</option><option value="put">Put</option></select>
+        </label>
+        <label>Stock price ($)<input id="sp-S" type="number" value="54" step="0.5"></label>
+        <label>Strike ($)<input id="sp-K" type="number" value="50" step="0.5"></label>
+        <label>Option price ($)<input id="sp-price" type="number" value="6.20" step="0.05"></label>
+      </div>
+      <div class="split-bar"><div class="intr" id="sp-bar-intr"></div><div class="extr" id="sp-bar-extr"></div></div>
+      <div class="legend"><span><i style="background:#1F4D3A"></i>Intrinsic</span><span><i style="background:#9DBBA9"></i>Extrinsic</span></div>
+      <div class="readouts">
+        <div class="readout"><span>Intrinsic value</span><strong id="sp-intr">–</strong></div>
+        <div class="readout"><span>Extrinsic value</span><strong id="sp-extr">–</strong></div>
+        <div class="readout"><span>Extrinsic share of price</span><strong id="sp-pct">–</strong></div>
+      </div>
+      <div id="sp-msg" class="verdict"></div>
+    </div>
+
+    <!-- 2 -->
+    <h2 id="inputs">2. The six inputs</h2>
+    <p>Six inputs set an option's price. Stock price and strike drive intrinsic value; time, volatility, interest rates and dividends drive extrinsic value.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>When this rises</th><th>Call</th><th>Put</th><th>Why</th></tr>
+      <tr><td>Stock price</td><td>Up</td><td>Down</td><td>More intrinsic value for calls, less for puts</td></tr>
+      <tr><td>Strike price</td><td>Down</td><td>Up</td><td>The same logic, reversed</td></tr>
+      <tr><td>Time to expiration</td><td>Up</td><td>Up (usually)</td><td>More time means more chance of a big move</td></tr>
+      <tr><td>Volatility</td><td>Up</td><td>Up</td><td>Bigger swings help a holder whose loss is capped (next section)</td></tr>
+      <tr><td>Interest rates</td><td>Up</td><td>Down</td><td>A call delays paying for the stock, and the cash not yet spent earns interest</td></tr>
+      <tr><td>Dividends</td><td>Down</td><td>Up</td><td>The stock drops by the dividend on the ex-date, and option holders don't receive it</td></tr>
+    </table>
+    </div>
+    <p>For most trades, stock price, time and volatility matter far more than rates and dividends.</p>
+
+    <!-- 3 -->
+    <h2 id="volatility">3. Why volatility raises both calls and puts</h2>
+    <p><strong>The big idea:</strong> the option holder's payoff is lopsided. The loss is capped at the premium, but the gain is not. Bigger swings in both directions can only help.</p>
+    <div class="example">
+      <span class="label">Worked example</span>
+      A $100 stock and a $100 call held to expiration. In both scenarios the stock's average ending price is $100.
+      <div class="table-wrap">
+      <table class="data">
+        <tr><th>Scenario</th><th>Stock ends at (equal odds)</th><th>Call pays</th><th>Average call value</th></tr>
+        <tr><td>Low volatility</td><td>$95 or $105</td><td>$0 or $5</td><td>$2.50</td></tr>
+        <tr><td>High volatility</td><td>$80 or $120</td><td>$0 or $20</td><td>$10.00</td></tr>
+      </table>
+      </div>
+      Same expected stock price, but the call is worth 4 times more. Downside swings can't push the payoff below zero, while upside swings add to it.
+    </div>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Widen the swing</h3>
+      <div class="controls">
+        <label>Swing size: <span class="val" id="cf-swing-val">$5</span>
+          <input id="cf-swing" type="range" min="0" max="40" step="1" value="5">
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Stock ends at (50/50)</span><strong id="cf-ends">–</strong></div>
+        <div class="readout"><span>Average stock price</span><strong id="cf-stockavg">–</strong></div>
+        <div class="readout"><span>Average $100 call value</span><strong id="cf-call">–</strong></div>
+        <div class="readout"><span>Average $100 put value</span><strong id="cf-put">–</strong></div>
+      </div>
+      <p style="font-size:0.92rem;color:var(--ink-soft);margin:8px 0 0;">The stock's average never changes, but the call and put are both worth more as the swing widens. That is why volatility is the most important input after the stock price itself.</p>
+    </div>
+
+    <!-- 4 -->
+    <h2 id="atm">4. Time value peaks at the money</h2>
+    <p>Extrinsic value is largest when the strike is near the stock price, because that is where the outcome is most uncertain.</p>
+    <ul>
+      <li><strong>Deep in the money:</strong> the option behaves almost like the stock. It is mostly intrinsic value, with little uncertainty left to pay for.</li>
+      <li><strong>At the money:</strong> it is a coin flip whether the option finishes in the money, so the possibility is worth the most.</li>
+      <li><strong>Far out of the money:</strong> it will probably expire worthless, so there is little possibility to pay for.</li>
+    </ul>
+    <p>When you buy an at-the-money or out-of-the-money option, most or all of what you pay is extrinsic value, and that is the part time decay eats.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Extrinsic value across strikes</h3>
+      <div class="controls">
+        <label>Volatility: <span class="val" id="tv-vol-val">40%</span>
+          <input id="tv-vol" type="range" min="10" max="100" step="1" value="40">
+        </label>
+        <label>Time to expiration: <span class="val" id="tv-days-val">180 days</span>
+          <input id="tv-days" type="range" min="7" max="365" step="1" value="180">
+        </label>
+      </div>
+      <div class="chart" id="tv-chart"></div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">Calls on a $100 stock, priced with Black-Scholes (Lesson 6) at a 0% rate. The peak is always at the money; more time or volatility lifts the whole curve.</p>
+    </div>
+
+    <!-- 5 -->
+    <h2 id="decay">5. The time-decay curve</h2>
+    <p><strong>The big idea:</strong> time value does not decay in a straight line. It shrinks slowly with months left and fast in the final weeks. A shortcut for an at-the-money option, ignoring interest rates:</p>
+    <div class="math-block">\[ \text{ATM option price} \approx 0.4 \times S \times \sigma \times \sqrt{T} \]</div>
+    <p>\(\sigma\) is volatility as a decimal and \(T\) is years to expiration. The 0.4 comes from Black-Scholes (\(0.4 \approx 1/\sqrt{2\pi}\)) and is derived in Lesson 6.</p>
+    <ul>
+      <li><strong>Price grows with the square root of time.</strong> A 6-month option costs about \(\sqrt{6} \approx 2.45\) times a 1-month option, not 6 times. Longer-dated options cost more in total but less per day of time you buy.</li>
+      <li><strong>Decay speeds up toward expiration.</strong> The final month burns value about 4 times faster per day than the stretch from 6 to 3 months left.</li>
+      <li><strong>Practical point:</strong> longer-dated options sit on the flat part of the curve, and short-dated options sit on the steep part. Out-of-the-money options decay differently in percentage terms, which Lesson 4 covers through theta.</li>
+    </ul>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Watch an at-the-money option decay</h3>
+      <div class="controls">
+        <label>Stock price ($)<input id="td-S" type="number" value="100" step="1"></label>
+        <label>Volatility: <span class="val" id="td-vol-val">40%</span>
+          <input id="td-vol" type="range" min="10" max="100" step="1" value="40">
+        </label>
+      </div>
+      <div class="chart" id="td-chart"></div>
+      <div class="readouts">
+        <div class="readout"><span>Price, 180 days left</span><strong id="td-180">–</strong></div>
+        <div class="readout"><span>Price, 90 days left</span><strong id="td-90">–</strong></div>
+        <div class="readout"><span>Price, 30 days left</span><strong id="td-30">–</strong></div>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Decay, 180 → 90 days</span><strong id="td-early">–</strong></div>
+        <div class="readout"><span>Decay, last 30 days</span><strong id="td-late">–</strong></div>
+        <div class="readout"><span>Last month vs. 6→3 months</span><strong id="td-ratio">–</strong></div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <h2 id="bounds">6. Price bounds</h2>
+    <p>Arbitrage keeps every option inside a fixed range. Outside it, someone could lock in a riskless profit, and trading firms close those gaps in milliseconds.</p>
+    <div class="math-block">\[ \max(0,\; S - K) \;\le\; C \;\le\; S \qquad\qquad \max(0,\; K - S) \;\le\; P \;\le\; K \]</div>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Option</th><th>Lower bound</th><th>Upper bound</th><th>Why the upper bound holds</th></tr>
+      <tr><td>Call (American)</td><td>max(0, S − K)</td><td>S</td><td>Nobody pays more for the right to buy a share than the share costs</td></tr>
+      <tr><td>Put (American)</td><td>max(0, K − S)</td><td>K</td><td>The most a put can ever pay is K, if the stock goes to zero</td></tr>
+    </table>
+    </div>
+    <div class="example">
+      <span class="label">Why the lower bound holds</span>
+      A stock gaps from $100 to $115, so a $105 call has $10 of intrinsic value. If it were offered at $2, anyone could buy it, exercise to get the stock at $105, and sell at $115 for a riskless $8 a share. Deep in-the-money options sometimes bid a few cents under intrinsic value because exercising has small costs, but never by dollars.
+    </div>
+
+    <!-- 7 -->
+    <h2 id="parity">7. Put-call parity</h2>
+    <p><strong>The big idea:</strong> a call, a put and the stock are locked together. For European options on a non-dividend stock:</p>
+    <div class="math-block">\[ C - P = S - PV(K) \qquad PV(K) = \frac{K}{(1 + r)^T} \]</div>
+    <p><strong>Intuition:</strong> a long call plus a short put at the same strike and expiration has exactly the same payoff as owning the stock and owing \(K\) at expiration. Above \(K\), the call pays you; below \(K\), the put you sold costs you. Either way you end up with the stock at price \(K\). Two positions with identical payoffs must cost the same today.</p>
+    <div class="example">
+      <span class="label">Worked example</span>
+      S = $100, K = $100, 1 year, r = 4%.<br>
+      1. PV(K) = 100 ÷ 1.04 = $96.15<br>
+      2. C − P should equal 100 − 96.15 = $3.85<br>
+      3. If the call is $10, the put should be $6.15
+    </div>
+    <div class="example">
+      <span class="label">If the put trades at $5 instead</span>
+      C − P = $5, which is $1.15 too high: the call is rich relative to the put. The arbitrage is a <strong>conversion</strong>:<br>
+      1. Sell the call (+$10), buy the put (−$5), buy the stock (−$100). Net cost $95, borrowed at 4%.<br>
+      2. At expiration you owe $95 × 1.04 = $98.80.<br>
+      3. You are guaranteed to sell the stock for exactly $100: above $100 the call is assigned, below $100 you exercise the put.<br>
+      4. Profit = $100 − $98.80 = $1.20 wherever the stock ends, which is the $1.15 mispricing grown at 4%.
+    </div>
+    <p>The reverse trade, when the put is rich relative to the call, is a <strong>reversal</strong>: buy the call, sell the put, short the stock.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Put-call parity checker</h3>
+      <div class="controls">
+        <label>Call price C ($)<input id="pc-C" type="number" value="10" step="0.05"></label>
+        <label>Put price P ($)<input id="pc-P" type="number" value="5" step="0.05"></label>
+        <label>Stock price S ($)<input id="pc-S" type="number" value="100" step="0.5"></label>
+        <label>Strike K ($)<input id="pc-K" type="number" value="100" step="0.5"></label>
+        <label>Interest rate r (%)<input id="pc-r" type="number" value="4" step="0.25"></label>
+        <label>Years to expiration T<input id="pc-T" type="number" value="1" step="0.25"></label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>PV(K)</span><strong id="pc-pvk">–</strong></div>
+        <div class="readout"><span>C − P should be</span><strong id="pc-fair">–</strong></div>
+        <div class="readout"><span>C − P actually is</span><strong id="pc-actual">–</strong></div>
+      </div>
+      <div id="pc-msg" class="verdict"></div>
+    </div>
+
+    <p><strong>Real-world notes:</strong></p>
+    <ul>
+      <li>U.S. single-stock options are American-style and many stocks pay dividends, so parity holds as a tight range rather than an exact equation.</li>
+      <li>In liquid names, market makers keep any mispricing smaller than spreads and fees, so retail traders rarely capture it.</li>
+      <li>The everyday use is diagnostic: if a call looks expensive, the matching put will look expensive too. That usually signals high implied volatility, not a mispriced side.</li>
+    </ul>
+
+    <!-- 8 -->
+    <h2 id="market-makers">8. Market makers and rational pricing</h2>
+    <p>Options trade in a rational range relative to the stock, and buying one is mostly not a bet against the market maker.</p>
+    <ul>
+      <li><strong>Arbitrage sets a floor.</strong> An option can't trade meaningfully below intrinsic value, and many firms run software that trades any gap away instantly.</li>
+      <li><strong>Competition.</strong> Several market makers quote the same contract across many exchanges. A bad quote from one gets filled by another.</li>
+      <li><strong>Market makers are hedged.</strong> After selling you a call, a market maker buys stock to offset the risk (delta hedging, Lesson 4). They earn the bid/ask spread and trading volume, not your losses.</li>
+    </ul>
+    <p>The real opponent is the price itself: the market's consensus expectations, built into implied volatility. To profit, you have to be more right than what is already priced in.</p>
+    <p><strong>Where the worry is partly valid:</strong></p>
+    <ul>
+      <li><strong>IV crush.</strong> Before earnings, a stock at $100 has a $105 call priced at $6, all time value because implied volatility is high. The stock jumps to $108 and IV collapses; the call is now about $4.50 ($3 intrinsic + $1.50 time value). Right on direction, still a loss. Lesson 5 covers this.</li>
+      <li><strong>Wide spreads on thin contracts.</strong> The floor holds, but you sell at the bid, which can sit well below fair value.</li>
+      <li><strong>Overnight gaps.</strong> Most single-stock options trade only 9:30 a.m. to 4:00 p.m. ET. The price is rational at the open, but you couldn't exit before the gap.</li>
+    </ul>
+
+    <!-- Check yourself -->
+    <h2 id="check">Check yourself</h2>
+    <p>Try each one before opening the answer.</p>
+    <div class="quiz">
+      <details>
+        <summary>1. A stock trades at $62 and the $60 call costs $4.10. What are its intrinsic and extrinsic values?</summary>
+        <p class="answer">Intrinsic = max(0, 62 − 60) = $2.00. Extrinsic = $4.10 − $2.00 = $2.10.</p>
+      </details>
+      <details>
+        <summary>2. Why do option holders almost always sell instead of exercising early?</summary>
+        <p class="answer">Exercising captures only intrinsic value and throws away the extrinsic value. Selling the option captures both.</p>
+      </details>
+      <details>
+        <summary>3. Why does higher volatility raise the price of both calls and puts?</summary>
+        <p class="answer">The holder's loss is capped at the premium while the gain is not. Bigger downside swings can't push the payoff below zero, but bigger upside swings (for calls) or downside swings (for puts) add to it.</p>
+      </details>
+      <details>
+        <summary>4. A 1-month at-the-money option costs $3. Holding everything else equal, roughly what would a 4-month option cost?</summary>
+        <p class="answer">Price grows with √T. √4 = 2, so about $6, not $12.</p>
+      </details>
+      <details>
+        <summary>5. Which has the most extrinsic value: a deep in-the-money, an at-the-money, or a far out-of-the-money option?</summary>
+        <p class="answer">At the money. That is where the outcome is most uncertain, so the possibility is worth the most.</p>
+      </details>
+      <details>
+        <summary>6. Could a call option ever trade above the stock price?</summary>
+        <p class="answer">No. The upper bound for a call is S: nobody pays more for the right to buy a share than the share itself costs.</p>
+      </details>
+      <details>
+        <summary>7. S = $50, K = $50, r = 5%, T = 1 year. The call is $6 and the put is $3. Is parity holding? If not, what is the trade?</summary>
+        <p class="answer">PV(K) = 50 ÷ 1.05 = $47.62, so C − P should be 50 − 47.62 = $2.38. It actually is $3.00, so the call is rich by $0.62. The trade is a conversion: sell the call, buy the put, buy the stock. Check it in the parity tool above.</p>
+      </details>
+    </div>
+
+    <!-- Quick reference -->
+    <h2 id="reference">Quick reference</h2>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Concept</th><th>Formula or rule</th></tr>
+      <tr><td>Option price</td><td>Intrinsic value + extrinsic value</td></tr>
+      <tr><td>Call intrinsic value</td><td>max(0, S − K)</td></tr>
+      <tr><td>Put intrinsic value</td><td>max(0, K − S)</td></tr>
+      <tr><td>ATM price shortcut</td><td>≈ 0.4 × S × σ × √T</td></tr>
+      <tr><td>Time scaling</td><td>Price grows with √T; decay speeds up near expiration</td></tr>
+      <tr><td>Call bounds</td><td>max(0, S − K) ≤ C ≤ S</td></tr>
+      <tr><td>Put bounds</td><td>max(0, K − S) ≤ P ≤ K</td></tr>
+      <tr><td>Put-call parity</td><td>C − P = S − PV(K)</td></tr>
+      <tr><td>Conversion (call rich)</td><td>Sell call, buy put, buy stock</td></tr>
+      <tr><td>Reversal (put rich)</td><td>Buy call, sell put, short stock</td></tr>
+    </table>
+    </div>
+    <p>All formulas from every lesson are collected on the <a href="/formula-sheet.html">Formula Sheet</a>.</p>
+
+    <div class="lesson-nav">
+      <a href="/options.html">← Options Lab</a>
+      <span style="color:var(--ink-soft)">Next: Lesson 4, The Greeks (coming soon)</span>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
+      <p>&copy; <span id="year"></span> Golden Valley Research</p>
+    </div>
+  </footer>
+  <script src="/js/options-math.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/lesson-3.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

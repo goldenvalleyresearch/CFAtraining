@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formula Sheet | Golden Valley Research</title>
+  <meta name="description" content="Every options formula from the Options Lab in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Golden Valley Research</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#8801;</button>
+      <ul class="nav-links">
+        <li><a href="/portfolio.html">Model Portfolio</a></li>
+        <li><a href="/cfa.html">CFA Notebook</a></li>
+        <li><a href="/options.html" aria-current="page">Options Lab</a></li>
+        <li><a href="/market-views.html">Market Views</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <p class="breadcrumb"><a href="/options.html">Options Lab</a> / Formula Sheet</p>
+    <p class="eyebrow">Formula Sheet</p>
+    <h1>Every formula, one page.</h1>
+    <p class="lede">The formulas from each Options Lab lesson, collected as I learn them. Each one links back to the lesson where it is explained and worked through.</p>
+
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>\(S\)</td><td>Stock price</td></tr>
+      <tr><td>\(K\)</td><td>Strike price</td></tr>
+      <tr><td>\(T\)</td><td>Time to expiration, in years</td></tr>
+      <tr><td>\(\sigma\)</td><td>Volatility, as a decimal (40% = 0.40)</td></tr>
+      <tr><td>\(r\)</td><td>Risk-free interest rate, as a decimal</td></tr>
+      <tr><td>\(C,\ P\)</td><td>Call price, put price</td></tr>
+    </table>
+    </div>
+
+    <h2 id="lesson-3">Lesson 3: Pricing intuition</h2>
+    <p><a href="/options-lesson-3.html">Go to the lesson →</a></p>
+
+    <h3>Price components</h3>
+    <div class="math-block">\[ \text{Option price} = \text{Intrinsic value} + \text{Extrinsic value} \]</div>
+    <div class="math-block">\[ \text{Call intrinsic} = \max(0,\; S - K) \qquad \text{Put intrinsic} = \max(0,\; K - S) \]</div>
+
+    <h3>At-the-money shortcut</h3>
+    <div class="math-block">\[ \text{ATM option price} \approx 0.4 \times S \times \sigma \times \sqrt{T} \]</div>
+    <p>Price grows with \(\sqrt{T}\), so time decay speeds up near expiration.</p>
+
+    <h3>Price bounds</h3>
+    <div class="math-block">\[ \max(0,\; S - K) \le C \le S \qquad \max(0,\; K - S) \le P \le K \]</div>
+
+    <h3>Put-call parity</h3>
+    <div class="math-block">\[ C - P = S - PV(K) \qquad PV(K) = \frac{K}{(1 + r)^T} \]</div>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Mispricing</th><th>Trade</th></tr>
+      <tr><td>Call rich (C − P too high)</td><td>Conversion: sell call, buy put, buy stock</td></tr>
+      <tr><td>Put rich (C − P too low)</td><td>Reversal: buy call, sell put, short stock</td></tr>
+    </table>
+    </div>
+
+    <h2>Lesson 4: The Greeks</h2>
+    <p><span class="tag">Coming soon</span></p>
+    <h2>Lesson 5: Volatility</h2>
+    <p><span class="tag">Coming soon</span></p>
+    <h2>Lesson 6: The Black-Scholes model</h2>
+    <p><span class="tag">Coming soon</span></p>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
+      <p>&copy; <span id="year"></span> Golden Valley Research</p>
+    </div>
+  </footer>
+  <script src="/js/main.js"></script>
+</body>
+</html>
