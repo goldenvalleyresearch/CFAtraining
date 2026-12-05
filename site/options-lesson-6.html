@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 6: The Black-Scholes Model | Golden Valley Research</title>
+  <meta name="description" content="The Black-Scholes formula step by step, its assumptions, and the binomial model.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Golden Valley Research</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#8801;</button>
+      <ul class="nav-links">
+        <li><a href="/portfolio.html">Model Portfolio</a></li>
+        <li><a href="/cfa.html">CFA Notebook</a></li>
+        <li><a href="/options.html" aria-current="page">Options Lab</a></li>
+        <li><a href="/market-views.html">Market Views</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <p class="breadcrumb"><a href="/options.html">Options Lab</a> / Lesson 6</p>
+    <p class="eyebrow">Options Lesson 6</p>
+    <h1>The Black-Scholes model</h1>
+    <p class="lede">The formula behind every option price, delta and implied volatility your broker shows. You will rarely compute it by hand, but understanding it explains almost everything in Lessons 3 to 5.</p>
+
+    <nav class="toc">
+      <p>In this lesson</p>
+      <ol>
+        <li><a href="#need">What you actually need</a></li>
+        <li><a href="#core">The core idea</a></li>
+        <li><a href="#formula">The formula</a></li>
+        <li><a href="#read">How to read it</a></li>
+        <li><a href="#worked">Worked example and calculator</a></li>
+        <li><a href="#shortcut">The shortcut and the Greeks</a></li>
+        <li><a href="#assumptions">Assumptions and where they break</a></li>
+        <li><a href="#binomial">The binomial model</a></li>
+        <li><a href="#check">Check yourself</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="need">1. What you actually need from this lesson</h2>
+    <ol>
+      <li><strong>Price depends on six inputs:</strong> S, K, T, σ, r and dividends. Volatility is the only one that is a guess, so it is what the market really prices.</li>
+      <li><strong>Delta is N(d₁); N(d₂) is the probability of finishing in the money.</strong> Delta overstates the odds.</li>
+      <li><strong>The model's weak spots (jumps, changing volatility) are exactly where market prices differ from it.</strong> That is where the skew and the earnings premium come from.</li>
+    </ol>
+    <p>The rest of this page is the detail behind those three ideas.</p>
+
+    <h2 id="core">2. The core idea</h2>
+    <p>An option's payoff can be copied exactly with the stock and borrowed money, so the option must cost the same as that copy. Fischer Black, Myron Scholes and Robert Merton published the model in 1973; Scholes and Merton won the 1997 Nobel Prize in economics for it (Black had died in 1995).</p>
+    <p>The copy works by holding a changing number of shares as the price moves, which is delta hedging from Lesson 4. If stock plus cash behaves exactly like the option, any price gap would be an arbitrage. The fair price therefore comes from no-arbitrage logic, not from anyone's forecast.</p>
+    <p><strong>The surprising result:</strong> the stock's expected return does not appear in the formula. Whether you expect +30% or −10%, the price is the same. The hedge cancels direction, leaving only how much the stock moves (volatility) to price.</p>
+
+    <h2 id="formula">3. The formula</h2>
+    <div class="math-block">\[ C = S\,N(d_1) - K e^{-rT} N(d_2) \]</div>
+    <div class="math-block">\[ P = K e^{-rT} N(-d_2) - S\,N(-d_1) \]</div>
+    <div class="math-block">\[ d_1 = \frac{\ln(S/K) + \left(r + \sigma^2/2\right) T}{\sigma\sqrt{T}} \qquad d_2 = d_1 - \sigma\sqrt{T} \]</div>
+    <ul>
+      <li><strong>\(N(x)\):</strong> the standard normal cumulative probability, the chance a bell-curve variable ends below \(x\).</li>
+      <li><strong>\(e^{-rT}\):</strong> continuous-compounding discounting; the same idea as dividing by \((1 + r)^T\) in Lesson 3.</li>
+      <li><strong>Dividends:</strong> replace \(S\) with \(S e^{-qT}\), where \(q\) is the dividend yield. Nothing else changes.</li>
+    </ul>
+
+    <h2 id="read">4. How to read it</h2>
+    <p>The call formula is what you receive minus what you pay, each weighted by a probability.</p>
+    <ul>
+      <li><strong>\(S \times N(d_1)\):</strong> the value of the stock you receive if the call finishes in the money. \(N(d_1)\) is also the call's delta.</li>
+      <li><strong>\(K e^{-rT} \times N(d_2)\):</strong> the present value of the strike you pay, times the probability you pay it. \(N(d_2)\) is the model's probability that the call finishes in the money.</li>
+    </ul>
+    <p>This is why delta overstates the probability of finishing in the money: delta is \(N(d_1)\), the probability is \(N(d_2)\), and \(d_2\) is smaller than \(d_1\) by \(\sigma\sqrt{T}\). Higher volatility and more time widen the gap.</p>
+    <p>Technically \(N(d_2)\) is a risk-neutral probability, computed as if every stock grew at the risk-free rate. Because the hedge cancels the stock's real expected return, the math can use the risk-free rate in its place.</p>
+
+    <h2 id="worked">5. Worked example</h2>
+    <p>With S = $100, K = $100, T = 0.5 years, σ = 40% and r = 4%, the call is worth $12.15 and the put $10.17.</p>
+    <div class="example">
+      <span class="label">Step by step</span>
+      1. <strong>d₁:</strong> ln(S/K) = ln(1) = 0 (at the money). (r + σ²/2) × T = (0.04 + 0.08) × 0.5 = 0.06. σ√T = 0.40 × 0.7071 = 0.2828. d₁ = 0.06 ÷ 0.2828 = 0.2121.<br>
+      2. <strong>d₂:</strong> 0.2121 − 0.2828 = −0.0707.<br>
+      3. <strong>Look up N():</strong> N(d₁) = 0.5840, so delta is 0.58. N(d₂) = 0.4718, a 47% chance of finishing in the money.<br>
+      4. <strong>Discount the strike:</strong> 100 × e^(−0.04 × 0.5) = $98.02.<br>
+      5. <strong>Call:</strong> 100 × 0.5840 − 98.02 × 0.4718 = 58.40 − 46.25 = $12.15.<br>
+      6. <strong>Put:</strong> 98.02 × N(0.0707) − 100 × N(−0.2121) = $10.17.<br>
+      <strong>Put-call parity check:</strong> C − P = 12.15 − 10.17 = $1.98, and S − PV(K) = 100 − 98.02 = $1.98.
+    </div>
+    <p>The same option at a 0% rate (Lesson 4) is $11.25; the 4% rate adds about $0.90 to the call. That is rho at work.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Black-Scholes, showing every step</h3>
+      <div class="controls">
+        <label>Stock price S ($)<input id="bs-S" type="number" value="100" step="1"></label>
+        <label>Strike K ($)<input id="bs-K" type="number" value="100" step="1"></label>
+        <label>Time T (years)<input id="bs-T" type="number" value="0.5" step="0.05"></label>
+        <label>Volatility σ (%)<input id="bs-vol" type="number" value="40" step="1"></label>
+        <label>Rate r (%)<input id="bs-r" type="number" value="4" step="0.25"></label>
+        <label>Dividend yield q (%)<input id="bs-q" type="number" value="0" step="0.25"></label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Call</span><strong id="bs-call">–</strong></div>
+        <div class="readout"><span>Put</span><strong id="bs-put">–</strong></div>
+        <div class="readout"><span>Call delta, N(d₁)</span><strong id="bs-delta">–</strong></div>
+        <div class="readout"><span>Chance call finishes ITM, N(d₂)</span><strong id="bs-prob">–</strong></div>
+        <div class="readout"><span>Delta overstates by</span><strong id="bs-gap">–</strong></div>
+      </div>
+      <div class="table-wrap" id="bs-steps"></div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">Raise the volatility or the time and watch the gap between delta and the in-the-money probability widen.</p>
+    </div>
+
+    <h2 id="shortcut">6. The shortcut and the Greeks</h2>
+    <p><strong>Where \(0.4 \times S \times \sigma \times \sqrt{T}\) comes from.</strong> For an at-the-money option at a zero rate, \(d_1\) and \(d_2\) sit just above and below zero, about \(\sigma\sqrt{T}\) apart. Near zero the bell curve is nearly flat, with height \(1/\sqrt{2\pi} \approx 0.399\), so:</p>
+    <div class="math-block">\[ N(d_1) - N(d_2) \approx 0.399 \times \sigma\sqrt{T} \quad\Rightarrow\quad C \approx 0.4 \times S \times \sigma \times \sqrt{T} \]</div>
+    <p><strong>Every Greek is a derivative of the formula</strong> with respect to one input:</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Greek</th><th>Derivative</th></tr>
+      <tr><td>Delta</td><td>\(\partial C / \partial S = N(d_1)\)</td></tr>
+      <tr><td>Gamma</td><td>\(\partial^2 C / \partial S^2\)</td></tr>
+      <tr><td>Theta</td><td>\(\partial C / \partial T\) (change as time passes)</td></tr>
+      <tr><td>Vega</td><td>\(\partial C / \partial \sigma\)</td></tr>
+      <tr><td>Rho</td><td>\(\partial C / \partial r\)</td></tr>
+    </table>
+    </div>
+    <p>When a broker shows a delta, it is running a version of this formula with the option's implied volatility plugged in. The <a href="/options-lesson-4.html#explorer">Greeks explorer in Lesson 4</a> does the same thing.</p>
+
+    <h2 id="assumptions">7. Assumptions and where they break</h2>
+    <p>Black-Scholes rests on simplifying assumptions, and each failure shows up somewhere in real option prices.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Assumption</th><th>Reality</th><th>Consequence</th></tr>
+      <tr><td>Volatility is constant</td><td>It changes constantly and differs by strike</td><td>The volatility skew (Lesson 5)</td></tr>
+      <tr><td>Stock moves smoothly, no jumps</td><td>Stocks gap on earnings and news; big moves come more often than a bell curve predicts (fat tails)</td><td>Far out-of-the-money options, especially puts, trade above model value</td></tr>
+      <tr><td>Hedging is continuous and free</td><td>Hedges adjust in steps and cost spreads and fees</td><td>Market makers charge for imperfect hedges</td></tr>
+      <tr><td>Constant rate, borrow at it</td><td>Rates change; retail borrowing costs more</td><td>Minor for most trades</td></tr>
+      <tr><td>European exercise only</td><td>U.S. single-stock options are American</td><td>Matters for deep in-the-money puts and calls before dividends; handled by the binomial model</td></tr>
+    </table>
+    </div>
+    <p><strong>How the market uses it anyway:</strong> traders run the formula backward from the market price to get implied volatility, a common language for comparing options across strikes, expirations and stocks. The old line: IV is the wrong number, in the wrong formula, to get the right price.</p>
+
+    <h2 id="binomial">8. The binomial model</h2>
+    <p>The binomial model shows the same idea in its simplest form: the stock can only move up or down at each step, and the option is priced by copying it with stock and borrowing.</p>
+    <div class="example">
+      <span class="label">One-step example</span>
+      A $100 stock will be $120 or $80 at expiration. Price a $100 call, rate 0% for simplicity.
+      <div class="table-wrap">
+      <table class="data">
+        <tr><th></th><th>Stock goes to $120</th><th>Stock goes to $80</th></tr>
+        <tr><td>Call payoff</td><td>$20</td><td>$0</td></tr>
+        <tr><td>0.5 shares worth</td><td>$60</td><td>$40</td></tr>
+        <tr><td>Repay $40 loan</td><td>−$40</td><td>−$40</td></tr>
+        <tr><td>Portfolio total</td><td>$20</td><td>$0</td></tr>
+      </table>
+      </div>
+      1. <strong>Shares needed:</strong> payoff difference ÷ stock difference = ($20 − $0) ÷ ($120 − $80) = 0.5 shares. That ratio is delta.<br>
+      2. <strong>Borrowing:</strong> 0.5 shares are worth $60 or $40, exactly $40 more than the call in both cases, so borrow $40 today.<br>
+      3. <strong>Cost today:</strong> $50 for the shares minus $40 borrowed = $10. The call must be worth $10.
+    </div>
+    <p>The real probability of the stock going up was never used. A 90% chance and a 10% chance give the same $10 price: the expected return drops out, as in the core idea.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Build the copy portfolio</h3>
+      <div class="controls">
+        <label>Stock today ($)<input id="b1-S" type="number" value="100" step="1"></label>
+        <label>Up price ($)<input id="b1-up" type="number" value="120" step="1"></label>
+        <label>Down price ($)<input id="b1-dn" type="number" value="80" step="1"></label>
+        <label>Call strike ($)<input id="b1-K" type="number" value="100" step="1"></label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Call payoff if up</span><strong id="b1-cu">–</strong></div>
+        <div class="readout"><span>Call payoff if down</span><strong id="b1-cd">–</strong></div>
+        <div class="readout"><span>Shares to hold (delta)</span><strong id="b1-shares">–</strong></div>
+        <div class="readout"><span>Borrow today</span><strong id="b1-borrow">–</strong></div>
+        <div class="readout"><span>Call value today</span><strong id="b1-value">–</strong></div>
+      </div>
+      <div id="b1-msg" class="verdict"></div>
+    </div>
+
+    <p><strong>Scaling up:</strong> split time to expiration into hundreds of small steps and the binomial price converges to Black-Scholes. The tree also checks at every step whether exercising early beats holding, which is why brokers and exchanges typically price American options with tree-based models.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Watch the tree converge to Black-Scholes</h3>
+      <p style="margin:0 0 12px;font-size:0.95rem;">The worked example: S = $100, K = $100, 6 months, σ = 40%, r = 4%.</p>
+      <div class="controls">
+        <label>Tree size: <span class="val" id="bn-steps-val">10 steps</span>
+          <input id="bn-steps" type="range" min="1" max="200" step="1" value="10">
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Binomial call</span><strong id="bn-tree">–</strong></div>
+        <div class="readout"><span>Black-Scholes call</span><strong id="bn-bs">–</strong></div>
+        <div class="readout"><span>Difference</span><strong id="bn-err">–</strong></div>
+      </div>
+      <div class="chart" id="bn-chart"></div>
+      <div class="readouts">
+        <div class="readout"><span>European put (tree)</span><strong id="bn-eput">–</strong></div>
+        <div class="readout"><span>American put (tree)</span><strong id="bn-aput">–</strong></div>
+        <div class="readout"><span>Value of early exercise</span><strong id="bn-prem">–</strong></div>
+      </div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">The price zigzags around Black-Scholes and settles as steps increase. The American put is worth a little more than the European one because the tree lets you exercise early when that beats holding, something Black-Scholes can't capture.</p>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <p>Try each one before opening the answer.</p>
+    <div class="quiz">
+      <details>
+        <summary>1. Why doesn't the stock's expected return appear in the Black-Scholes formula?</summary>
+        <p class="answer">The option can be copied with a delta-hedged portfolio of stock and borrowing. The hedge cancels direction, so only volatility matters. The price comes from no-arbitrage, not from a forecast.</p>
+      </details>
+      <details>
+        <summary>2. d₁ = 0.35 and σ√T = 0.25. What is d₂?</summary>
+        <p class="answer">d₂ = 0.35 − 0.25 = 0.10.</p>
+      </details>
+      <details>
+        <summary>3. A call shows N(d₁) = 0.62 and N(d₂) = 0.55. What is its delta, and what is the model's chance of finishing in the money?</summary>
+        <p class="answer">Delta = 0.62. The probability of finishing in the money is N(d₂) = 55%. Delta overstates it by 7 points.</p>
+      </details>
+      <details>
+        <summary>4. Use the shortcut to estimate a 3-month ATM call on a $50 stock with 30% volatility.</summary>
+        <p class="answer">0.4 × 50 × 0.30 × √0.25 = 0.4 × 50 × 0.30 × 0.5 = $3.00. Check it in the calculator above (K = 50, T = 0.25, σ = 30, r = 0).</p>
+      </details>
+      <details>
+        <summary>5. A stock is $60 and will be $75 or $50 in one step. Using a one-step binomial with a 0% rate, what is a $60 call worth?</summary>
+        <p class="answer">Payoffs $15 or $0. Shares = 15 ÷ 25 = 0.6. 0.6 shares are worth $45 or $30, so borrow $30. Cost = 0.6 × $60 − $30 = $6. Check it in the copy-portfolio tool.</p>
+      </details>
+      <details>
+        <summary>6. Which Black-Scholes assumption explains why far out-of-the-money puts trade above model value?</summary>
+        <p class="answer">The assumption that stocks move smoothly with no jumps. Real stocks gap and have fat tails, so crash protection is worth more than the bell curve says.</p>
+      </details>
+      <details>
+        <summary>7. Why do brokers price American options with binomial trees instead of Black-Scholes?</summary>
+        <p class="answer">Black-Scholes assumes European exercise. A tree can check at every node whether exercising early beats holding.</p>
+      </details>
+    </div>
+
+    <h2 id="reference">Quick reference</h2>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Concept</th><th>Formula or rule</th></tr>
+      <tr><td>Call</td><td>S N(d₁) − K e^(−rT) N(d₂)</td></tr>
+      <tr><td>Put</td><td>K e^(−rT) N(−d₂) − S N(−d₁)</td></tr>
+      <tr><td>d₁</td><td>[ln(S/K) + (r + σ²/2)T] ÷ σ√T</td></tr>
+      <tr><td>d₂</td><td>d₁ − σ√T</td></tr>
+      <tr><td>Call delta</td><td>N(d₁)</td></tr>
+      <tr><td>Probability call finishes ITM</td><td>N(d₂), risk-neutral</td></tr>
+      <tr><td>Dividends</td><td>Replace S with S e^(−qT)</td></tr>
+      <tr><td>ATM shortcut</td><td>C ≈ 0.4 × S × σ × √T, since 1/√(2π) ≈ 0.399</td></tr>
+      <tr><td>Binomial shares (delta)</td><td>(C<sub>up</sub> − C<sub>down</sub>) ÷ (S<sub>up</sub> − S<sub>down</sub>)</td></tr>
+      <tr><td>Implied volatility</td><td>The σ that makes the formula match the market price</td></tr>
+    </table>
+    </div>
+    <p>All formulas from every lesson are collected on the <a href="/formula-sheet.html">Formula Sheet</a>.</p>
+
+    <div class="lesson-nav">
+      <a href="/options-lesson-5.html">← Lesson 5: Volatility</a>
+      <span style="color:var(--ink-soft)">Next: Lesson 7, Strategies (coming soon)</span>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
+      <p>&copy; <span id="year"></span> Golden Valley Research</p>
+    </div>
+  </footer>
+  <script src="/js/options-math.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/lesson-6.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -69,12 +69,55 @@
     </table>
     </div>
 
-    <h2>Lesson 4: The Greeks</h2>
-    <p><span class="tag">Coming soon</span></p>
-    <h2>Lesson 5: Volatility</h2>
-    <p><span class="tag">Coming soon</span></p>
-    <h2>Lesson 6: The Black-Scholes model</h2>
-    <p><span class="tag">Coming soon</span></p>
+    <h2 id="lesson-4">Lesson 4: The Greeks</h2>
+    <p><a href="/options-lesson-4.html">Go to the lesson →</a></p>
+
+    <h3>Delta</h3>
+    <div class="math-block">\[ \Delta_{\text{put}} = \Delta_{\text{call}} - 1 \qquad \text{Share equivalent} = \text{Contracts} \times \Delta \times 100 \]</div>
+
+    <h3>Delta-gamma price estimate</h3>
+    <div class="math-block">\[ \Delta \text{Option price} \approx \Delta \times \Delta S + \tfrac{1}{2} \times \Gamma \times (\Delta S)^2 \]</div>
+
+    <h3>Theta and vega in practice</h3>
+    <div class="math-block">\[ \text{Daily decay \%} = \frac{|\Theta|}{\text{Premium}} \qquad \text{IV loss} \approx \text{Vega} \times \text{IV drop (points)} \]</div>
+
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Greek</th><th>Measures</th><th>Highest</th></tr>
+      <tr><td>Delta</td><td>$ change per $1 stock move</td><td>Deep ITM (→ 1)</td></tr>
+      <tr><td>Gamma</td><td>Change in delta per $1 stock move</td><td>ATM, near expiration</td></tr>
+      <tr><td>Theta</td><td>$ lost per day</td><td>ATM, near expiration</td></tr>
+      <tr><td>Vega</td><td>$ change per 1-pt IV change</td><td>ATM, long-dated</td></tr>
+      <tr><td>Rho</td><td>$ change per 1-pt rate change</td><td>Long-dated (LEAPS)</td></tr>
+    </table>
+    </div>
+
+    <h2 id="lesson-5">Lesson 5: Volatility</h2>
+    <p><a href="/options-lesson-5.html">Go to the lesson →</a></p>
+
+    <h3>Historical volatility and the rule of 16</h3>
+    <div class="math-block">\[ \text{HV} = \sigma_{\text{daily}} \times \sqrt{252} \qquad \text{Typical daily move} \approx \frac{\text{Annual vol}}{16} \]</div>
+
+    <h3>Expected move</h3>
+    <div class="math-block">\[ \text{Expected move (1 SD)} \approx S \times \text{IV} \times \sqrt{\tfrac{\text{days}}{365}} \qquad \text{ATM straddle} \approx \text{expected move} \]</div>
+
+    <h3>IV rank</h3>
+    <div class="math-block">\[ \text{IV rank} = \frac{\text{Current IV} - \text{52-wk low}}{\text{52-wk high} - \text{52-wk low}} \]</div>
+    <p>IV percentile = % of past-year days with IV below today's level.</p>
+
+    <h2 id="lesson-6">Lesson 6: The Black-Scholes model</h2>
+    <p><a href="/options-lesson-6.html">Go to the lesson →</a></p>
+
+    <h3>Call and put</h3>
+    <div class="math-block">\[ C = S\,N(d_1) - K e^{-rT} N(d_2) \qquad P = K e^{-rT} N(-d_2) - S\,N(-d_1) \]</div>
+    <div class="math-block">\[ d_1 = \frac{\ln(S/K) + \left(r + \sigma^2/2\right) T}{\sigma\sqrt{T}} \qquad d_2 = d_1 - \sigma\sqrt{T} \]</div>
+    <p>Dividends: replace \(S\) with \(S e^{-qT}\).</p>
+
+    <h3>What the pieces mean</h3>
+    <div class="math-block">\[ \text{Call delta} = N(d_1) \qquad P(\text{call finishes ITM}) = N(d_2) \]</div>
+
+    <h3>One-step binomial</h3>
+    <div class="math-block">\[ \text{Shares} = \frac{C_{\text{up}} - C_{\text{down}}}{S_{\text{up}} - S_{\text{down}}} \qquad C_0 = \text{Shares} \times S_0 - \text{Borrowing} \]</div>
   </main>
   <footer class="site-footer">
     <div class="footer-inner">

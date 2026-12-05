@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 5: Volatility | Golden Valley Research</title>
+  <meta name="description" content="Historical and implied volatility, expected moves, IV rank, skew and IV crush.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Golden Valley Research</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#8801;</button>
+      <ul class="nav-links">
+        <li><a href="/portfolio.html">Model Portfolio</a></li>
+        <li><a href="/cfa.html">CFA Notebook</a></li>
+        <li><a href="/options.html" aria-current="page">Options Lab</a></li>
+        <li><a href="/market-views.html">Market Views</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <p class="breadcrumb"><a href="/options.html">Options Lab</a> / Lesson 5</p>
+    <p class="eyebrow">Options Lesson 5</p>
+    <h1>Volatility</h1>
+    <p class="lede">Volatility is the one option-pricing input nobody knows in advance, so it is what the market is really pricing. Stock price, strike, time and rates are all observable; future volatility is not.</p>
+
+    <nav class="toc">
+      <p>In this lesson</p>
+      <ol>
+        <li><a href="#hv">Historical volatility</a></li>
+        <li><a href="#iv">Implied volatility and the expected move</a></li>
+        <li><a href="#vrp">IV vs. HV: the volatility risk premium</a></li>
+        <li><a href="#rank">IV rank and IV percentile</a></li>
+        <li><a href="#skew">Volatility skew</a></li>
+        <li><a href="#term">Term structure</a></li>
+        <li><a href="#crush">IV crush: an earnings example</a></li>
+        <li><a href="#vix">The VIX</a></li>
+        <li><a href="#checklist">A volatility checklist</a></li>
+        <li><a href="#check">Check yourself</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="hv">1. Historical volatility</h2>
+    <p>Historical volatility (HV, also called realized volatility) is how much the stock actually moved over a past period, expressed as the annualized standard deviation of daily returns.</p>
+    <ol>
+      <li>Take daily returns over a window, usually 20, 30 or 60 trading days.</li>
+      <li>Calculate their standard deviation.</li>
+      <li>Annualize: multiply by √252 (about 15.9), since a year has about 252 trading days.</li>
+    </ol>
+    <div class="math-block">\[ \text{HV} = \sigma_{\text{daily}} \times \sqrt{252} \]</div>
+    <div class="example"><span class="label">Worked example</span>A daily standard deviation of 2% gives HV = 2% × 15.9 ≈ 32%.</div>
+    <p><strong>Rule of 16:</strong> run it backward. Annual volatility ÷ 16 ≈ the typical daily move. A 40% volatility stock typically moves about 2.5% a day; a 16% volatility index moves about 1% a day.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Daily ↔ annual volatility</h3>
+      <div class="controls">
+        <label>Daily standard deviation (%)<input id="hv-daily" type="number" value="2" step="0.1"></label>
+        <label>Annual volatility (%)<input id="hv-ann" type="number" value="40" step="1"></label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Annualized HV</span><strong id="hv-annual">–</strong></div>
+        <div class="readout"><span>Typical daily move (÷16)</span><strong id="hv-dailymove">–</strong></div>
+        <div class="readout"><span>Exact (÷√252)</span><strong id="hv-exact">–</strong></div>
+      </div>
+    </div>
+
+    <h2 id="iv">2. Implied volatility and the expected move</h2>
+    <p>Implied volatility (IV) is the volatility that makes Black-Scholes (Lesson 6) match the option's market price: the amount of future movement the price assumes. It is solved backward from the price, not observed.</p>
+    <p>IV is not a pure forecast; it reflects supply and demand. Fear, upcoming earnings or takeover rumors bring option buying and push IV up. Calm markets and heavy option selling push it down.</p>
+    <p><strong>Turning IV into an expected move</strong> (the most practical skill in this lesson):</p>
+    <div class="math-block">\[ \text{Expected move (1 SD)} \approx S \times \text{IV} \times \sqrt{\tfrac{\text{days}}{365}} \]</div>
+    <div class="example"><span class="label">Worked example</span>$100 stock, 40% IV, 30 days: 100 × 0.40 × √(30/365) = ±$11.47. The market prices about a 68% chance the stock ends between $88.53 and $111.47.</div>
+    <p><strong>Straddle shortcut:</strong> the at-the-money call price plus the at-the-money put price is roughly the market's expected move by expiration. It follows from Lesson 3: one ATM option ≈ 0.4 × S × σ × √T, so two ≈ 0.8 × S × σ × √T. Traders use it before earnings constantly.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Expected move calculator</h3>
+      <div class="controls">
+        <label>Stock price ($)<input id="em-S" type="number" value="100" step="1"></label>
+        <label>Implied volatility (%)<input id="em-iv" type="number" value="40" step="1"></label>
+        <label>Days to expiration<input id="em-days" type="number" value="30" step="1"></label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Expected move (1 SD)</span><strong id="em-move">–</strong></div>
+        <div class="readout"><span>As a percentage</span><strong id="em-pct">–</strong></div>
+        <div class="readout"><span>ATM straddle price</span><strong id="em-straddle">–</strong></div>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>~68% range (1 SD)</span><strong id="em-range">–</strong></div>
+        <div class="readout"><span>~95% range (2 SD)</span><strong id="em-range2">–</strong></div>
+      </div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">The straddle is a little below the 1 SD move (about 0.8 vs. 1.0 × S × σ × √T), which is why it is a rough guide rather than an exact match.</p>
+    </div>
+
+    <h2 id="vrp">3. IV vs. HV: the volatility risk premium</h2>
+    <p>Over long periods, implied volatility has tended to run above the volatility that actually follows, especially for index options. Buyers pay for insurance; sellers want to be paid for carrying the risk.</p>
+    <ul>
+      <li><strong>As a buyer you start at a slight disadvantage on average.</strong> The stock must move more than expected for volatility alone to pay you, so the edge has to come from a thesis on direction and timing.</li>
+      <li><strong>Comparing IV to HV gives context.</strong> IV of 60% when the stock has been moving at a 30% pace means options are expensive, unless something like earnings is coming.</li>
+    </ul>
+
+    <h2 id="rank">4. IV rank and IV percentile</h2>
+    <p>IV rank and IV percentile say whether IV is high for this particular stock. An IV of 50% is low for a small biotech and very high for Coca-Cola.</p>
+    <div class="math-block">\[ \text{IV rank} = \frac{\text{Current IV} - \text{52-wk low IV}}{\text{52-wk high IV} - \text{52-wk low IV}} \]</div>
+    <div class="example"><span class="label">Worked example</span>52-week IV range 25% to 65%, current IV 35%. (35 − 25) ÷ (65 − 25) = 25 IV rank: near the low end of its range.</div>
+    <p><strong>IV percentile</strong> = the % of days over the past year when IV was below today's level.</p>
+    <p>The two can disagree. One spike to 65% stretches the range and makes IV rank look low, while percentile is barely affected by a single spike. Use both where available, and check how your platform defines its IV column.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>IV rank</th><th>What it means for a buyer</th></tr>
+      <tr><td>Under ~30</td><td>Options relatively cheap; better for buying calls and puts</td></tr>
+      <tr><td>Over ~50–60</td><td>Paying for elevated IV that tends to fall back; vega risk for long options, and where spreads (Lesson 7) start to make sense</td></tr>
+    </table>
+    </div>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>IV rank calculator</h3>
+      <div class="controls">
+        <label>Current IV (%)<input id="ir-cur" type="number" value="35" step="1"></label>
+        <label>52-week low IV (%)<input id="ir-lo" type="number" value="25" step="1"></label>
+        <label>52-week high IV (%)<input id="ir-hi" type="number" value="65" step="1"></label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>IV rank</span><strong id="ir-rank">–</strong></div>
+      </div>
+      <div class="split-bar"><div class="intr" id="ir-fill"></div></div>
+      <div class="legend"><span>0 = 52-week low</span><span style="margin-left:auto">100 = 52-week high</span></div>
+      <div id="ir-msg" class="verdict"></div>
+    </div>
+
+    <h2 id="skew">5. Volatility skew</h2>
+    <p>Different strikes on the same expiration carry different IVs, even though Black-Scholes assumes one volatility for all of them.</p>
+    <ul>
+      <li><strong>Downside skew (most stocks and indexes):</strong> out-of-the-money puts carry higher IV than at-the-money options or out-of-the-money calls. Investors pay up for crash protection, and stocks tend to fall faster than they rise. It has been a lasting feature of index options since the 1987 crash.</li>
+      <li><strong>Upside (call) skew:</strong> sometimes out-of-the-money calls carry the higher IV, as in meme stocks, biotech names awaiting a binary event, takeover targets and commodities.</li>
+    </ul>
+    <p><strong>Why it matters:</strong> before buying a far out-of-the-money call, compare its IV with the at-the-money IV. If it is higher, you are paying extra for the lottery ticket.</p>
+
+    <h2 id="term">6. Term structure</h2>
+    <p>Term structure is how IV varies across expirations for the same stock.</p>
+    <ul>
+      <li><strong>Normal (calm markets):</strong> longer-dated options carry slightly higher IV.</li>
+      <li><strong>Inverted (stress or before an event):</strong> near-term IV sits above longer-dated IV. Before earnings, the first expiration after the report has elevated IV while later months stay calmer.</li>
+    </ul>
+    <p>A chain before earnings might show the front month at 80% IV and the next month at 45%. That gap is the earnings premium.</p>
+
+    <h2 id="crush">7. IV crush: an earnings example</h2>
+    <p>An option bought right before earnings can lose money even when the stock moves the right way, because IV collapses after the report. Illustrative Black-Scholes example, not a real stock:</p>
+    <div class="example">
+      <span class="label">Setup</span>
+      A $100 stock reports tomorrow. The 30-day $100 call has 80% IV, inflated by the event, and costs $9.13. The straddle costs $18.26, so the market expects about a ±18% move. The day after, IV falls back to a normal 40%:
+      <div class="table-wrap">
+      <table class="data">
+        <tr><th>Stock after earnings</th><th>Call value</th><th>P&amp;L</th></tr>
+        <tr><td>$105 (+5%)</td><td>$7.53</td><td>−17%</td></tr>
+        <tr><td>~$107 (+7%)</td><td>~$9.13</td><td>Breakeven</td></tr>
+        <tr><td>$110 (+10%)</td><td>$11.31</td><td>+24%</td></tr>
+        <tr><td>$115 (+15%)</td><td>$15.62</td><td>+71%</td></tr>
+      </table>
+      </div>
+      Right on direction at +5% and still down about 17%: the IV drop erased extrinsic value faster than the move added intrinsic value. About +7% was needed just to break even.
+    </div>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>IV crush simulator</h3>
+      <div class="controls">
+        <label>Stock price ($)<input id="cr-S" type="number" value="100" step="1"></label>
+        <label>Call strike ($)<input id="cr-K" type="number" value="100" step="1"></label>
+        <label>Days to expiration<input id="cr-days" type="number" value="30" step="1"></label>
+        <label>IV before earnings (%)<input id="cr-pre" type="number" value="80" step="1"></label>
+        <label>IV after earnings (%)<input id="cr-post" type="number" value="40" step="1"></label>
+        <label>Stock move on the report: <span class="val" id="cr-move-val">+5%</span>
+          <input id="cr-move" type="range" min="-20" max="30" step="1" value="5">
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Call cost before</span><strong id="cr-cost">–</strong></div>
+        <div class="readout"><span>Straddle-implied move</span><strong id="cr-impl">–</strong></div>
+        <div class="readout"><span>Call value after</span><strong id="cr-value">–</strong></div>
+        <div class="readout"><span>P&amp;L</span><strong id="cr-pl">–</strong></div>
+        <div class="readout"><span>Move needed to break even</span><strong id="cr-be">–</strong></div>
+      </div>
+      <div class="table-wrap"><table class="data" id="cr-table"></table></div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">Try setting "IV after" equal to "IV before": the crush disappears and a +5% move becomes a gain.</p>
+    </div>
+
+    <p><strong>Takeaway:</strong> buying options right before earnings is a bet that the stock moves more than the market already expects, not just that it goes up. Compare your view with the straddle-implied move first.</p>
+    <p><strong>For longer-dated options:</strong> they carry high vega, but the earnings premium is spread over more months, so the post-earnings IV drop is usually smaller. Holding through earnings still means accepting some IV drop.</p>
+
+    <h2 id="vix">8. The VIX</h2>
+    <p>The VIX is the 30-day implied volatility of S&amp;P 500 options, the market-wide fear gauge.</p>
+    <ul>
+      <li>VIX 20 ≈ 20% ÷ √12 ≈ ±5.8% expected S&amp;P move over a month, or about 1.25% a day by the rule of 16.</li>
+      <li>When the VIX spikes, single-stock IVs usually rise too, so options across the market get more expensive at once.</li>
+    </ul>
+
+    <h2 id="checklist">9. A volatility checklist</h2>
+    <p>Four volatility checks before buying an option:</p>
+    <ol>
+      <li><strong>IV rank / percentile:</strong> cheap or expensive relative to this stock's own history?</li>
+      <li><strong>IV vs. HV:</strong> is the market pricing more movement than the stock has been delivering?</li>
+      <li><strong>Earnings inside the expiration window?</strong> If so, check the term structure and expect some IV crush.</li>
+      <li><strong>Expected move vs. the thesis:</strong> compute S × IV × √(days/365). Know whether the target needs a move far beyond what is priced in.</li>
+    </ol>
+
+    <h2 id="check">Check yourself</h2>
+    <p>Try each one before opening the answer.</p>
+    <div class="quiz">
+      <details>
+        <summary>1. A stock's daily returns have a standard deviation of 1.5%. What is its annualized historical volatility?</summary>
+        <p class="answer">1.5% × √252 ≈ 1.5% × 15.9 ≈ 23.8%.</p>
+      </details>
+      <details>
+        <summary>2. A stock has 48% IV. Using the rule of 16, what is its typical daily move?</summary>
+        <p class="answer">48% ÷ 16 = 3% a day.</p>
+      </details>
+      <details>
+        <summary>3. A $200 stock has 30% IV. What is the 1 SD expected move over 60 days?</summary>
+        <p class="answer">200 × 0.30 × √(60/365) = 200 × 0.30 × 0.405 ≈ ±$24.33, so roughly $176 to $224 with about 68% probability.</p>
+      </details>
+      <details>
+        <summary>4. Before earnings, the at-the-money call is $4.20 and the put is $3.90 on an $80 stock. What move is the market pricing?</summary>
+        <p class="answer">Straddle = $8.10, about ±10% ($8.10 ÷ $80).</p>
+      </details>
+      <details>
+        <summary>5. Current IV is 50%, and the 52-week range is 30% to 90%. What is the IV rank, and is that cheap or expensive?</summary>
+        <p class="answer">(50 − 30) ÷ (90 − 30) = 33. Lower-middle of its range: fairly cheap for this stock, though one spike to 90% could be stretching the range, so check IV percentile too.</p>
+      </details>
+      <details>
+        <summary>6. You buy a call before earnings and the stock rises 4%, but you lose money. What happened?</summary>
+        <p class="answer">IV crush. Implied volatility dropped after the report, cutting extrinsic value by more than the 4% move added. The stock needed to move more than the market already expected.</p>
+      </details>
+      <details>
+        <summary>7. Why do out-of-the-money puts on most stocks carry higher IV than at-the-money options?</summary>
+        <p class="answer">Downside skew: investors pay up for crash protection, and stocks tend to fall faster than they rise.</p>
+      </details>
+      <details>
+        <summary>8. The VIX is at 32. What daily S&amp;P 500 move does that imply?</summary>
+        <p class="answer">32% ÷ 16 = 2% a day.</p>
+      </details>
+    </div>
+
+    <h2 id="reference">Quick reference</h2>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Concept</th><th>Formula or rule</th></tr>
+      <tr><td>Historical volatility</td><td>Daily return std. dev. × √252</td></tr>
+      <tr><td>Rule of 16</td><td>Annual vol ÷ 16 ≈ typical daily move</td></tr>
+      <tr><td>Expected move (1 SD, ~68%)</td><td>S × IV × √(days ÷ 365)</td></tr>
+      <tr><td>Straddle shortcut</td><td>ATM call + ATM put ≈ expected move</td></tr>
+      <tr><td>IV rank</td><td>(IV − 52-wk low) ÷ (52-wk high − 52-wk low)</td></tr>
+      <tr><td>IV percentile</td><td>% of past-year days with IV below today</td></tr>
+      <tr><td>Volatility risk premium</td><td>IV tends to exceed realized vol on average</td></tr>
+      <tr><td>Downside skew</td><td>OTM puts carry higher IV</td></tr>
+      <tr><td>Earnings term structure</td><td>Front month IV elevated before the report</td></tr>
+      <tr><td>IV crush</td><td>Post-event IV drop cuts extrinsic value</td></tr>
+    </table>
+    </div>
+    <p>All formulas from every lesson are collected on the <a href="/formula-sheet.html">Formula Sheet</a>.</p>
+
+    <div class="lesson-nav">
+      <a href="/options-lesson-4.html">← Lesson 4: The Greeks</a>
+      <a href="/options-lesson-6.html">Lesson 6: Black-Scholes →</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
+      <p>&copy; <span id="year"></span> Golden Valley Research</p>
+    </div>
+  </footer>
+  <script src="/js/options-math.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/lesson-5.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

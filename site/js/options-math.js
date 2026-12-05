@@ -90,7 +90,32 @@ const OptionsMath = (() => {
     return { pvK, fair, actual, gap, profitAtExpiry: Math.abs(gap) * Math.pow(1 + r, T) };
   }
 
-  return { pdf, cdf, intrinsic, blackScholes, greeks, atmShortcut, parity };
+  // Cox-Ross-Rubinstein binomial tree. american=true checks early exercise at every node.
+  function binomial({ S, K, T, sigma, r = 0, steps = 100, type = "call", american = false }) {
+    const dt = T / steps;
+    const u = Math.exp(sigma * Math.sqrt(dt));
+    const d = 1 / u;
+    const disc = Math.exp(-r * dt);
+    const p = (Math.exp(r * dt) - d) / (u - d); // risk-neutral up probability
+    const vals = new Array(steps + 1);
+    for (let i = 0; i <= steps; i++) {
+      const ST = S * Math.pow(u, steps - i) * Math.pow(d, i);
+      vals[i] = intrinsic(type, ST, K);
+    }
+    for (let n = steps - 1; n >= 0; n--) {
+      for (let i = 0; i <= n; i++) {
+        let v = disc * (p * vals[i] + (1 - p) * vals[i + 1]);
+        if (american) {
+          const ST = S * Math.pow(u, n - i) * Math.pow(d, i);
+          v = Math.max(v, intrinsic(type, ST, K));
+        }
+        vals[i] = v;
+      }
+    }
+    return { price: vals[0], u, d, p };
+  }
+
+  return { pdf, cdf, intrinsic, blackScholes, greeks, atmShortcut, parity, binomial };
 })();
 
 if (typeof module !== "undefined") module.exports = OptionsMath;

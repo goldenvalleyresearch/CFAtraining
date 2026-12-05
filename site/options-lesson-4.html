@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 4: The Greeks | Golden Valley Research</title>
+  <meta name="description" content="Delta, gamma, theta, vega and rho explained with an interactive Greeks explorer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Golden Valley Research</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#8801;</button>
+      <ul class="nav-links">
+        <li><a href="/portfolio.html">Model Portfolio</a></li>
+        <li><a href="/cfa.html">CFA Notebook</a></li>
+        <li><a href="/options.html" aria-current="page">Options Lab</a></li>
+        <li><a href="/market-views.html">Market Views</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <p class="breadcrumb"><a href="/options.html">Options Lab</a> / Lesson 4</p>
+    <p class="eyebrow">Options Lesson 4</p>
+    <h1>The Greeks</h1>
+    <p class="lede">The Greeks measure how an option's price reacts when one input changes and everything else stays the same. Each Greek maps to one of the inputs from Lesson 3.</p>
+
+    <nav class="toc">
+      <p>In this lesson</p>
+      <ol>
+        <li><a href="#overview">The five Greeks</a></li>
+        <li><a href="#explorer">Greeks explorer</a></li>
+        <li><a href="#delta">Delta: direction</a></li>
+        <li><a href="#gamma">Gamma: how fast delta changes</a></li>
+        <li><a href="#theta">Theta: the cost of time</a></li>
+        <li><a href="#vega">Vega: the volatility bet</a></li>
+        <li><a href="#rho">Rho: interest rates</a></li>
+        <li><a href="#changes">How the Greeks change</a></li>
+        <li><a href="#positions">Greeks for positions</a></li>
+        <li><a href="#using">Using the Greeks before a trade</a></li>
+        <li><a href="#check">Check yourself</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="overview">1. The five Greeks</h2>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Greek</th><th>Sensitivity to</th><th>In plain English</th></tr>
+      <tr><td>Delta</td><td>Stock price</td><td>How much the option moves per $1 move in the stock</td></tr>
+      <tr><td>Gamma</td><td>Stock price (second order)</td><td>How much delta itself changes per $1 move in the stock</td></tr>
+      <tr><td>Theta</td><td>Time</td><td>How much value the option loses per day</td></tr>
+      <tr><td>Vega</td><td>Volatility</td><td>How much the option moves per 1-point change in implied volatility</td></tr>
+      <tr><td>Rho</td><td>Interest rates</td><td>How much the option moves per 1-point change in rates</td></tr>
+    </table>
+    </div>
+    <p><strong>Running example:</strong> a $100 stock at 40% volatility, interest rate set to zero for simplicity. All values are Black-Scholes model outputs (Lesson 6), with theta per calendar day.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Contract</th><th>Price</th><th>Delta</th><th>Gamma</th><th>Theta/day</th><th>Vega/pt</th></tr>
+      <tr><td>6-mo $90 call (ITM)</td><td>$16.41</td><td>0.70</td><td>0.012</td><td>−$0.027</td><td>$0.25</td></tr>
+      <tr><td>6-mo $100 call (ATM)</td><td>$11.25</td><td>0.56</td><td>0.014</td><td>−$0.031</td><td>$0.28</td></tr>
+      <tr><td>6-mo $110 call (OTM)</td><td>$7.47</td><td>0.42</td><td>0.014</td><td>−$0.030</td><td>$0.28</td></tr>
+      <tr><td>1-mo $90 call (ITM)</td><td>$11.07</td><td>0.83</td><td>0.022</td><td>−$0.047</td><td>$0.07</td></tr>
+      <tr><td>1-mo $100 call (ATM)</td><td>$4.60</td><td>0.52</td><td>0.034</td><td>−$0.076</td><td>$0.11</td></tr>
+      <tr><td>1-mo $110 call (OTM)</td><td>$1.39</td><td>0.22</td><td>0.026</td><td>−$0.056</td><td>$0.09</td></tr>
+    </table>
+    </div>
+
+    <div class="widget" id="explorer">
+      <p class="widget-title">Try it</p>
+      <h3>Greeks explorer</h3>
+      <div class="controls">
+        <label>Type
+          <select id="gx-type"><option value="call">Call</option><option value="put">Put</option></select>
+        </label>
+        <label>Stock price ($)<input id="gx-S" type="number" value="100" step="1"></label>
+        <label>Strike ($)<input id="gx-K" type="number" value="100" step="1"></label>
+        <label>Interest rate (%)<input id="gx-r" type="number" value="0" step="0.25"></label>
+        <label>Contracts<input id="gx-n" type="number" value="1" step="1" min="1"></label>
+        <label>Time to expiration: <span class="val" id="gx-days-val">182.5 days</span>
+          <input id="gx-days" type="range" min="1" max="730" step="0.5" value="182.5">
+        </label>
+        <label>Volatility: <span class="val" id="gx-vol-val">40%</span>
+          <input id="gx-vol" type="range" min="5" max="150" step="1" value="40">
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Price</span><strong id="gx-price">–</strong></div>
+        <div class="readout"><span>Delta</span><strong id="gx-delta">–</strong></div>
+        <div class="readout"><span>Gamma</span><strong id="gx-gamma">–</strong></div>
+        <div class="readout"><span>Theta (per day)</span><strong id="gx-theta">–</strong></div>
+        <div class="readout"><span>Vega (per 1 pt IV)</span><strong id="gx-vega">–</strong></div>
+        <div class="readout"><span>Rho (per 1 pt rate)</span><strong id="gx-rho">–</strong></div>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Share equivalent</span><strong id="gx-shares">–</strong></div>
+        <div class="readout"><span>Theta as % of price</span><strong id="gx-thetapct">–</strong></div>
+        <div class="readout"><span>Model chance of finishing ITM</span><strong id="gx-prob">–</strong></div>
+      </div>
+      <div class="controls" style="margin-top:8px">
+        <label>Chart this against stock price
+          <select id="gx-chart-sel">
+            <option value="delta">Delta</option>
+            <option value="gamma">Gamma</option>
+            <option value="theta">Theta</option>
+            <option value="vega">Vega</option>
+            <option value="price">Option price</option>
+          </select>
+        </label>
+      </div>
+      <div class="chart" id="gx-chart"></div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">Try it: set 182 days and watch delta, then drag time down to 10 days. The delta curve gets steeper and gamma spikes at the strike.</p>
+    </div>
+
+    <h2 id="delta">2. Delta: direction</h2>
+    <p>Delta is the change in the option's price for a $1 move in the stock. Calls range from 0 to +1 and puts from −1 to 0. At the money is about 0.50, deep in the money approaches 1.00, and far out of the money approaches 0.</p>
+    <p><strong>Three ways to read delta:</strong></p>
+    <ol>
+      <li><strong>Price sensitivity.</strong> The 6-month $100 call has a 0.56 delta. If the stock rises $1, the call gains about $0.56, or $56 per contract.</li>
+      <li><strong>Share equivalent.</strong> One contract at 0.56 delta behaves like owning 56 shares. Five contracts ≈ 280 shares of exposure. This is how professionals measure real exposure.</li>
+      <li><strong>Rough probability of finishing in the money.</strong> Common shorthand, but only an approximation. The model's actual probability for the 6-month $100 call is about 44%, not 56%. Delta overstates the odds, most with high volatility and long expirations (Lesson 6 shows why).</li>
+    </ol>
+    <div class="math-block">\[ \Delta_{\text{put}} = \Delta_{\text{call}} - 1 \quad \text{(same strike and expiration, no dividends)} \]</div>
+    <p>The 6-month $100 put has delta 0.56 − 1 = −0.44. This is put-call parity again: long call + short put = stock, and stock has a delta of 1.</p>
+    <p><strong>Delta and time:</strong> as expiration nears, deltas spread toward 0 or 1. The $90 call goes from 0.70 (6 months) to 0.83 (1 month); the $110 call drops from 0.42 to 0.22. Less time means less chance for the outcome to flip.</p>
+    <p><strong>Why market makers care:</strong> after selling you 10 of the $100 calls, a market maker is short 10 × 56 = 560 delta and buys about 560 shares to hedge. That is delta hedging, and it is why they care little which way the stock moves.</p>
+
+    <h2 id="gamma">3. Gamma: how fast delta changes</h2>
+    <p>Gamma is the change in delta for a $1 move in the stock. The 6-month $100 call has gamma 0.014: if the stock goes from $100 to $101, delta goes from about 0.556 to 0.570.</p>
+    <p><strong>Estimating a price change with delta and gamma.</strong> Delta keeps growing during a move, so the right delta to use is the average delta over the move. Example: the stock jumps $5.</p>
+    <div class="example">
+      <span class="label">Worked example</span>
+      1. Delta at the start: 0.556<br>
+      2. Delta at the end: 0.556 + (0.014 × $5) = 0.626<br>
+      3. Average delta over the move: (0.556 + 0.626) ÷ 2 = 0.591<br>
+      4. Price change ≈ 0.591 × $5 = $2.96
+    </div>
+    <p>Split step 4 into two pieces and you get the general formula:</p>
+    <div class="math-block">\[ \Delta \text{Option price} \approx \Delta \times \Delta S + \tfrac{1}{2} \times \Gamma \times (\Delta S)^2 \]</div>
+    <ul>
+      <li>Delta term: 0.556 × 5 = $2.78</li>
+      <li>Gamma term: ½ × 0.014 × 5² = $0.18</li>
+    </ul>
+    <p>The ½ appears because, on average, you collect only half the delta increase over the move. The move is squared because it counts twice: it sets how much delta grows, and that extra delta then applies across the move. It has the same shape as distance = speed × time + ½ × acceleration × time², with delta as speed and gamma as acceleration. Mathematically, it is a second-order Taylor expansion.</p>
+
+    <div class="widget">
+      <p class="widget-title">Try it</p>
+      <h3>Delta-gamma estimator</h3>
+      <p style="margin:0 0 12px;font-size:0.95rem;">The 6-month $100 call from the running example. Move the stock and compare the delta-only estimate, the delta + gamma estimate, and the exact Black-Scholes reprice.</p>
+      <div class="controls">
+        <label>Stock move: <span class="val" id="dg-move-val">+$5</span>
+          <input id="dg-move" type="range" min="-30" max="30" step="1" value="5">
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Delta term</span><strong id="dg-dterm">–</strong></div>
+        <div class="readout"><span>Gamma term</span><strong id="dg-gterm">–</strong></div>
+        <div class="readout"><span>Delta + gamma estimate</span><strong id="dg-est">–</strong></div>
+        <div class="readout"><span>Actual change</span><strong id="dg-actual">–</strong></div>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Error, delta only</span><strong id="dg-err-d">–</strong></div>
+        <div class="readout"><span>Error, delta + gamma</span><strong id="dg-err-dg">–</strong></div>
+      </div>
+      <div class="chart" id="dg-chart"></div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin:6px 0 0;">The straight dashed line is delta alone. The curve bends upward on both sides: that is gamma. For small moves delta + gamma is nearly exact; for big moves it starts to drift.</p>
+    </div>
+
+    <p><strong>Convexity.</strong> The squared term is positive whichever way the stock moves. On a $5 drop, the delta term is −$2.78 and the gamma term is still +$0.18, so the loss is about $2.60. Gains speed up and losses slow down: long options are always long gamma.</p>
+    <p><strong>Where gamma is highest:</strong> at the money and close to expiration. The 1-month $100 call has gamma 0.034, about 2.5 times the 6-month version.</p>
+    <p><strong>Gamma risk:</strong> option sellers are short gamma. Their losses speed up when the stock moves against them, most sharply near expiration.</p>
+
+    <h2 id="theta">4. Theta: the cost of time</h2>
+    <p>Theta is how much value the option loses per day with everything else unchanged; it is negative for a long option. The most useful view is decay as a percentage of the premium.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Contract</th><th>Theta/day</th><th>Premium</th><th>Decay per day</th></tr>
+      <tr><td>6-mo $100 call</td><td>−$0.031</td><td>$11.25</td><td>0.27%</td></tr>
+      <tr><td>1-mo $100 call</td><td>−$0.076</td><td>$4.60</td><td>1.64%</td></tr>
+      <tr><td>1-mo $110 call</td><td>−$0.056</td><td>$1.39</td><td>4.06%</td></tr>
+    </table>
+    </div>
+    <p>A short-dated, out-of-the-money option can lose 4% of its value per day if the stock sits still. This is the Lesson 3 decay curve as a number.</p>
+    <p><strong>The gamma-theta trade-off.</strong> Gamma and theta are two sides of the same coin. Gamma, the convexity that makes gains speed up, is not free: you pay for it every day through theta. The options with the most gamma (at the money, short-dated) also have the worst theta.</p>
+    <ul>
+      <li><strong>Option buyers</strong> bet the stock moves enough, soon enough, to beat the daily rent.</li>
+      <li><strong>Option sellers</strong> collect the rent and hope the stock stays fairly still.</li>
+    </ul>
+
+    <h2 id="vega">5. Vega: the volatility bet</h2>
+    <p>Vega is the change in the option's price for a 1 percentage point change in implied volatility. The 6-month $100 call has vega $0.28.</p>
+    <ul>
+      <li>IV rises from 40% to 50%: the call gains about 10 × $0.28 = $2.80, with no move in the stock.</li>
+      <li>IV falls from 40% to 30%: it loses about $2.80, roughly 25% of its value.</li>
+    </ul>
+    <p><strong>Where vega is highest:</strong> at the money and long-dated, the opposite of gamma. The 6-month ATM call has vega $0.28 versus $0.11 for the 1-month.</p>
+    <p><strong>What this means for longer-dated options:</strong> low theta but high vega. They are less exposed to time decay and more exposed to changes in IV. Buying long-dated options when IV is high means paying for volatility that may come back down. IV crush (Lesson 5) is vega at work.</p>
+    <p>Long options are always long vega. A call and a put at the same strike and expiration have the same vega.</p>
+
+    <h2 id="rho">6. Rho: interest rates</h2>
+    <p>Rho is the change in the option's price for a 1 percentage point change in interest rates. It is the least important Greek for most trades.</p>
+    <ul>
+      <li>Calls have positive rho and puts negative rho: a call lets you delay paying for the stock and earn interest on the cash in the meantime (Lesson 3).</li>
+      <li>The 6-month $100 call has rho of about $0.22, so a full 1-point rate change moves it about 22 cents.</li>
+      <li>Rho matters mainly for LEAPS (a year or more to expiration) and in years when rates move a lot.</li>
+    </ul>
+
+    <h2 id="changes">7. How the Greeks change</h2>
+    <p>Gamma, theta and vega all peak at the money. Getting closer to expiration pushes gamma and theta up and vega down.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Greek</th><th>At the money</th><th>Deep in the money</th><th>Far out of the money</th></tr>
+      <tr><td>Delta</td><td>~0.50</td><td>Approaches 1.00</td><td>Approaches 0</td></tr>
+      <tr><td>Gamma</td><td>Highest</td><td>Low</td><td>Low</td></tr>
+      <tr><td>Theta ($)</td><td>Highest</td><td>Lower</td><td>Lower in dollars, often highest as % of premium</td></tr>
+      <tr><td>Vega</td><td>Highest</td><td>Low</td><td>Moderate</td></tr>
+    </table>
+    </div>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>As expiration gets closer</th><th>Effect</th></tr>
+      <tr><td>Delta</td><td>Spreads toward 0 or 1</td></tr>
+      <tr><td>Gamma (at the money)</td><td>Rises sharply</td></tr>
+      <tr><td>Theta (at the money)</td><td>Gets more negative; decay speeds up</td></tr>
+      <tr><td>Vega</td><td>Shrinks</td></tr>
+    </table>
+    </div>
+
+    <h2 id="positions">8. Greeks for positions</h2>
+    <p>Greeks add up across a position, which is how professionals see total exposure. Buyers are long gamma and long vega and pay theta; sellers are the reverse.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Position</th><th>Delta</th><th>Gamma</th><th>Theta</th><th>Vega</th></tr>
+      <tr><td>Long call</td><td>+</td><td>+</td><td>−</td><td>+</td></tr>
+      <tr><td>Long put</td><td>−</td><td>+</td><td>−</td><td>+</td></tr>
+      <tr><td>Short call</td><td>−</td><td>−</td><td>+</td><td>−</td></tr>
+      <tr><td>Short put</td><td>+</td><td>−</td><td>+</td><td>−</td></tr>
+    </table>
+    </div>
+    <p>Every strategy in Lesson 7 mixes these rows to keep the Greeks you want and cancel the ones you don't. Example: a call spread keeps positive delta while cutting theta and vega.</p>
+    <p><strong>Second-order Greeks</strong> (for later): vanna is how delta changes when IV changes, charm is how delta drifts as time passes, and vomma is how vega changes with IV. Professional volatility traders watch them.</p>
+
+    <h2 id="using">9. Using the Greeks before a trade</h2>
+    <p>Most brokers' option chains can show delta, gamma, theta and vega columns. Three quick checks before buying:</p>
+    <ol>
+      <li><strong>Delta:</strong> how much stock exposure you are actually buying (contracts × delta × 100 = share equivalent).</li>
+      <li><strong>Theta ÷ premium:</strong> your daily rent as a percentage.</li>
+      <li><strong>Vega × a likely IV drop:</strong> what you lose if volatility settles down.</li>
+    </ol>
+    <p>The explorer above calculates all three for any contract.</p>
+
+    <h2 id="check">Check yourself</h2>
+    <p>Try each one before opening the answer.</p>
+    <div class="quiz">
+      <details>
+        <summary>1. You own 3 call contracts with a delta of 0.40. How many shares of exposure do you have?</summary>
+        <p class="answer">3 × 0.40 × 100 = 120 shares.</p>
+      </details>
+      <details>
+        <summary>2. A call has delta 0.65. What is the delta of the put at the same strike and expiration (no dividends)?</summary>
+        <p class="answer">0.65 − 1 = −0.35.</p>
+      </details>
+      <details>
+        <summary>3. A call has delta 0.50 and gamma 0.02. Estimate its price change if the stock rises $4.</summary>
+        <p class="answer">Delta term: 0.50 × 4 = $2.00. Gamma term: ½ × 0.02 × 4² = $0.16. Total ≈ $2.16.</p>
+      </details>
+      <details>
+        <summary>4. Same call, but the stock falls $4. Why is the loss smaller than the $2.16 gain?</summary>
+        <p class="answer">Delta term: −$2.00. Gamma term is still +$0.16 because the move is squared. Loss ≈ $1.84. That asymmetry is convexity: long options are long gamma.</p>
+      </details>
+      <details>
+        <summary>5. An option costs $2.00 and has theta of −$0.06. What is its daily decay as a percentage?</summary>
+        <p class="answer">0.06 ÷ 2.00 = 3% per day if nothing else changes.</p>
+      </details>
+      <details>
+        <summary>6. A call has vega $0.30. Implied volatility drops from 55% to 40%. Roughly how much does the call lose?</summary>
+        <p class="answer">15 points × $0.30 ≈ $4.50, even if the stock doesn't move.</p>
+      </details>
+      <details>
+        <summary>7. Which option has the highest gamma: a 1-month ATM, a 6-month ATM, or a 1-month far OTM option?</summary>
+        <p class="answer">The 1-month at-the-money option. Gamma is highest at the money and close to expiration.</p>
+      </details>
+      <details>
+        <summary>8. Why does delta overstate the probability of finishing in the money?</summary>
+        <p class="answer">Delta is N(d₁), but the model's probability of finishing in the money is N(d₂), and d₂ is smaller than d₁ by σ√T. Lesson 6 covers this.</p>
+      </details>
+    </div>
+
+    <h2 id="reference">Quick reference</h2>
+    <div class="table-wrap">
+    <table class="data">
+      <tr><th>Concept</th><th>Formula or rule</th></tr>
+      <tr><td>Delta</td><td>Option $ change per $1 stock move</td></tr>
+      <tr><td>Share equivalent</td><td>Contracts × delta × 100</td></tr>
+      <tr><td>Put delta</td><td>Call delta − 1 (same strike and expiration)</td></tr>
+      <tr><td>Price change estimate</td><td>Delta × ΔS + ½ × Gamma × (ΔS)²</td></tr>
+      <tr><td>Gamma</td><td>Change in delta per $1 stock move; highest ATM, near expiry</td></tr>
+      <tr><td>Theta</td><td>$ lost per day; check it as % of premium</td></tr>
+      <tr><td>Gamma-theta</td><td>More gamma costs more theta</td></tr>
+      <tr><td>Vega</td><td>$ change per 1-point IV change; highest ATM, long-dated</td></tr>
+      <tr><td>Rho</td><td>$ change per 1-point rate change; calls +, puts −</td></tr>
+      <tr><td>Long options</td><td>Long gamma, long vega, short theta</td></tr>
+    </table>
+    </div>
+    <p>All formulas from every lesson are collected on the <a href="/formula-sheet.html">Formula Sheet</a>.</p>
+
+    <div class="lesson-nav">
+      <a href="/options-lesson-3.html">← Lesson 3: Pricing intuition</a>
+      <a href="/options-lesson-5.html">Lesson 5: Volatility →</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
+      <p>&copy; <span id="year"></span> Golden Valley Research</p>
+    </div>
+  </footer>
+  <script src="/js/options-math.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/lesson-4.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -16,13 +16,16 @@ site/            # everything Netlify publishes
   cfa.html
   options.html
   market-views.html
-  options-lesson-3.html
+  options-lesson-3.html   # Pricing intuition
+  options-lesson-4.html   # The Greeks
+  options-lesson-5.html   # Volatility
+  options-lesson-6.html   # Black-Scholes
   formula-sheet.html
   css/style.css
   js/main.js
   js/options-math.js   # shared Black-Scholes / options math for all calculators
   js/charts.js         # small SVG chart helper
-  js/lesson-3.js       # Lesson 3 interactive tools
+  js/lesson-3.js ... lesson-6.js   # interactive tools for each lesson
 netlify.toml     # tells Netlify to publish the site/ folder
 ```
 
