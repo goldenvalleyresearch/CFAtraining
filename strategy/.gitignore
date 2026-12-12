@@ -1,0 +1,16 @@
+# ---------------------------------------------------------------
+# NEVER upload these to GitHub (this repo is public)
+# ---------------------------------------------------------------
+
+# Your secrets: Massive API key, database password, SEC email
+.env
+
+# Python's virtual environment and cache files
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Raw SEC downloads and logs (big, and not needed on the website)
+raw/
+logs/
