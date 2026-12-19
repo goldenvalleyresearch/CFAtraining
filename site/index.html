@@ -1,74 +1,216 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home | Golden Valley Research</title>
-  <meta name="description" content="Learning to invest, one CFA reading at a time.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Golden Valley Research</title>
+<meta name="description" content="The answers are in the data. Alpha lives at the crossroads of psychology and fundamental analysis.">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0E13; --panel: #0D1218; --line: #1C232D; --text: #E9EDF2; --muted: #B7C0CB;
+    --dim: #8D97A4; --green: #3DDC97; --red: #FF5D5D; --gold: #E8C468; --blue: #7FB2FF;
+    --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  a { color: var(--text); text-decoration: none; }
+  a:hover { color: var(--green); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+  /* nav */
+  header { border-bottom: 1px solid var(--line); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 16px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .logo { height: 36px; width: auto; display: block; }
+  .nav-divider { width: 1px; height: 36px; background: var(--line); margin-left: -6px; }
+  @media (max-width: 700px) { .nav-divider { display: none; } }
+  .links { display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px; color: var(--muted); flex: 1 1 auto; }
+  .links a { color: var(--muted); }
+  .btn { display: inline-block; font-weight: 700; font-size: 16px; padding: 16px 26px; border-radius: 4px; }
+  .btn-green { background: var(--green); color: var(--bg); }
+  .btn-green:hover { color: var(--bg); filter: brightness(1.08); }
+  .btn-ghost { border: 1.5px solid #3A4552; font-weight: 500; padding: 15px 24px; }
+  nav .btn { font-size: 14px; padding: 12px 20px; }
+
+  /* ticker strip */
+  .tape-box { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .tape { display: flex; width: max-content; gap: 40px; padding: 10px 0; font-family: var(--mono); font-size: 13px; color: var(--dim); white-space: nowrap; animation: tape 28s linear infinite; }
+  @keyframes tape { to { transform: translateX(-50%); } }
+
+  /* hero */
+  .hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-top: 80px; padding-bottom: 72px; }
+  .hero-text { flex: 1 1 480px; min-width: 0; }
+  .prompt { margin: 0 0 22px; font-family: var(--mono); font-size: 14px; color: var(--green); }
+  .blink { animation: blink 1.4s step-end infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  h1 { margin: 0; font-size: clamp(48px, 6.2vw, 84px); line-height: 0.98; font-weight: 700; letter-spacing: -0.035em; }
+  h1 span { color: var(--green); }
+  .lede { margin: 28px 0 0; font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 520px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .chart-col { flex: 1 1 560px; min-width: 0; }
+  .chart-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 12px; color: var(--dim); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  #chart { display: block; width: 100%; height: 360px; margin-top: 8px; }
+  .note { margin: 10px 0 0; font-size: 12px; color: #6E7885; }
+
+  /* three lenses */
+  .lenses { border-top: 1px solid var(--line); background: var(--panel); }
+  .lenses h2 { margin: 0 0 40px; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+  .lens-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 64px; padding-bottom: 72px; }
+  .lens { padding: 8px 32px; border-right: 1px solid var(--line); }
+  .lens:last-child { border-right: 0; }
+  .lens .num { margin: 0; font-family: var(--mono); font-size: 13px; }
+  .lens h3 { margin: 10px 0 12px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .lens p { margin: 0; font-size: 17px; line-height: 1.6; color: #C9D1DA; }
+  @media (max-width: 860px) { .lens-grid { grid-template-columns: 1fr; } .lens { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 0; } .lens:last-child { border-bottom: 0; } }
+
+  html { scroll-behavior: smooth; }
+  footer { border-top: 1px solid var(--line); }
+  .foot { padding-top: 32px; padding-bottom: 40px; font-size: 13px; line-height: 1.6; color: var(--dim); }
+  .foot p { margin: 0 0 10px; max-width: 900px; }
+  .foot strong { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { .tape, .blink { animation: none; } }
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="/">Golden Valley Research</a>
-      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#8801;</button>
-      <ul class="nav-links">
-        <li><a href="/portfolio.html">Model Portfolio</a></li>
-        <li><a href="/cfa.html">CFA Notebook</a></li>
-        <li><a href="/options.html">Options Lab</a></li>
-        <li><a href="/market-views.html">Market Views</a></li>
-        <li><a href="/markets.html">Markets</a></li>
-      </ul>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/" aria-label="Golden Valley Research, home">
+        <img class="logo" src="/images/logo.svg" alt="Golden Valley Research">
+      </a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <div class="links">
+        <a href="/portfolio.html">Model Portfolio</a>
+        <a href="/cfa.html">CFA Notebook</a>
+        <a href="/options.html">Options Lab</a>
+        <a href="/market-views.html">Market Views</a>
+        <a href="/markets.html">Markets</a>
+      </div>
+      <a class="btn btn-green" href="/portfolio.html">Follow along</a>
+    </nav>
+  </div>
+</header>
+
+<div class="tape-box" aria-hidden="true">
+  <div class="tape">
+    <span>FUNDAMENTALS <span style="color:var(--green)">PASS</span></span><span>PSYCHOLOGY <span style="color:var(--gold)">FEAR → HOPE</span></span><span>TECHNICALS <span style="color:var(--green)">TURNING</span></span><span>VALUATION <span style="color:var(--green)">BELOW 4-YR RANGE</span></span><span>BENCHMARK <span style="color:var(--text)">S&amp;P 500</span></span><span>LAUNCH <span style="color:var(--text)">JAN 1, 2027</span></span>
+    <span>FUNDAMENTALS <span style="color:var(--green)">PASS</span></span><span>PSYCHOLOGY <span style="color:var(--gold)">FEAR → HOPE</span></span><span>TECHNICALS <span style="color:var(--green)">TURNING</span></span><span>VALUATION <span style="color:var(--green)">BELOW 4-YR RANGE</span></span><span>BENCHMARK <span style="color:var(--text)">S&amp;P 500</span></span><span>LAUNCH <span style="color:var(--text)">JAN 1, 2027</span></span>
+  </div>
+</div>
+
+<main>
+  <section class="wrap hero">
+    <div class="hero-text">
+      <p class="prompt">&gt; query: where is the market wrong?<span class="blink">_</span></p>
+      <h1>The answers are in the <span>data.</span></h1>
+      <p class="lede">Alpha lives at the crossroads of psychology and fundamental analysis. We find strong businesses the crowd has oversold, and wait for the chart to say fear is done.</p>
+      <div class="ctas">
+        <a class="btn btn-green" href="/portfolio.html">See the model portfolio</a>
+        <a class="btn btn-ghost" href="#lenses">How the strategy works</a>
+      </div>
     </div>
-  </header>
-
-  <main>
-    <p class="eyebrow">A research journal</p>
-    <h1>Learning to invest, one CFA reading at a time.</h1>
-    <p class="lede">Golden Valley Research documents my path through the CFA program by putting each concept to work: building a $100,000 model portfolio, studying options strategies, comparing how major money managers see the market, and writing it all down.</p>
-
-    <div class="cards">
-      <a class="card" href="/portfolio.html">
-        <h3>Model Portfolio</h3>
-        <p>A $100K paper portfolio built using CFA portfolio management principles. <span class="tag">Coming soon</span></p>
-      </a>
-      <a class="card" href="/cfa.html">
-        <h3>CFA Notebook</h3>
-        <p>Level I topics explained in plain language and applied to real decisions.</p>
-      </a>
-      <a class="card" href="/options.html">
-        <h3>Options Lab</h3>
-        <p>How options work, and strategies tested on paper with every result posted.</p>
-      </a>
-      <a class="card" href="/market-views.html">
-        <h3>Market Views</h3>
-        <p>A monthly comparison of what major money managers think, and where they disagree.</p>
-      </a>
+    <div class="chart-col">
+      <div class="chart-head">
+        <span><span class="blink" style="color:var(--green)">●</span> LIVE PRINT · ILLUSTRATIVE</span>
+        <span>1D · MOVING AVG <span style="color:var(--gold)">━</span></span>
+      </div>
+      <svg id="chart" viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="note">Illustrative chart, not real market data.</p>
     </div>
+  </section>
 
-    <hr>
-
-    <h2>Why this exists</h2>
-    <p>Reading about investing is easy to forget. Using it is not. Every page here is a concept I studied, then applied, with the reasoning shown so anyone can check the work.</p>
-
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><strong>Study</strong>Work through the CFA Level I curriculum.</li>
-      <li><strong>Explain</strong>Write each topic up in the CFA Notebook in my own words.</li>
-      <li><strong>Apply</strong>Use it to build and adjust the model portfolio or test an options strategy.</li>
-      <li><strong>Track</strong>Post the results, including the losses, and what I learned from them.</li>
-    </ol>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
-      <p>&copy; <span id="year"></span> Golden Valley Research</p>
+  <section class="lenses" id="lenses">
+    <div class="wrap lens-grid" style="padding-bottom: 72px;">
+      <h2 style="grid-column: 1 / -1;">Three lenses, one decision</h2>
+      <div class="lens">
+        <p class="num" style="color:var(--green)">01 / FUNDAMENTALS</p>
+        <h3>Fundamentals</h3>
+        <p>Healthy businesses only: growing revenue and earnings, a sound balance sheet, no loss of market share.</p>
+      </div>
+      <div class="lens">
+        <p class="num" style="color:var(--gold)">02 / PSYCHOLOGY</p>
+        <h3>Psychology</h3>
+        <p>People overreact. We look for quality companies caught in an emotional selloff, priced below what the business supports.</p>
+      </div>
+      <div class="lens">
+        <p class="num" style="color:var(--blue)">03 / TECHNICALS</p>
+        <h3>Technicals</h3>
+        <p>The chart tells us when the selling is exhausted and hope is returning. Only then do we act.</p>
+      </div>
     </div>
-  </footer>
-  <script src="/js/main.js"></script>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. The model portfolio and options strategies are hypothetical paper trades; no real money is invested and hypothetical results do not guarantee future performance.</p>
+    <p>&copy; <span id="year"></span> Golden Valley Research</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+(function () {
+  const svg = document.getElementById('chart');
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 600, H = 360, P = 16, N = 52;
+  let seed = 21;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+  // starting candles: a random walk
+  const s = []; let c = 100;
+  for (let i = 0; i < N; i++) {
+    const o = c; c = o + (rand() - 0.47) * 2.4;
+    s.push({ o, c, h: Math.max(o, c) + rand() * 1.2, l: Math.min(o, c) - rand() * 1.2 });
+  }
+
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+  function draw() {
+    let mx = -Infinity, mn = Infinity;
+    s.forEach(k => { mx = Math.max(mx, k.h); mn = Math.min(mn, k.l); });
+    const span = mx - mn || 1, step = W / s.length;
+    const y = v => P + (mx - v) / span * (H - 2 * P);
+    svg.textContent = '';
+    for (let i = 0; i <= 5; i++) {
+      const gy = P + i * (H - 2 * P) / 5;
+      svg.appendChild(el('line', { x1: 0, x2: W, y1: gy, y2: gy, stroke: '#151C25', 'stroke-width': 1 }));
+    }
+    s.forEach((k, i) => {
+      const x = step * (i + 0.5), col = k.c >= k.o ? '#3DDC97' : '#FF5D5D';
+      svg.appendChild(el('line', { x1: x, x2: x, y1: y(k.h), y2: y(k.l), stroke: col, 'stroke-width': 1.2 }));
+      svg.appendChild(el('rect', { x: x - step * 0.32, y: y(Math.max(k.o, k.c)), width: step * 0.64,
+        height: Math.max(1.5, Math.abs(y(k.o) - y(k.c))), fill: col }));
+    });
+    let d = '';
+    for (let i = 9; i < s.length; i++) {
+      let a = 0; for (let j = i - 9; j <= i; j++) a += s[j].c;
+      d += (i === 9 ? 'M' : ' L') + (step * (i + 0.5)).toFixed(1) + ' ' + y(a / 10).toFixed(1);
+    }
+    svg.appendChild(el('path', { d, fill: 'none', stroke: '#E8C468', 'stroke-width': 2 }));
+    const ly = y(s[s.length - 1].c);
+    svg.appendChild(el('line', { x1: 0, x2: W, y1: ly, y2: ly, stroke: '#3DDC97', 'stroke-width': 1, 'stroke-dasharray': '3 4' }));
+  }
+
+  // each tick moves the last candle; every 6th tick prints a new one
+  let t = 0, timer = null;
+  function tick() {
+    const last = s[s.length - 1]; t++;
+    if (t % 6 === 0) { s.push({ o: last.c, c: last.c, h: last.c, l: last.c }); s.shift(); }
+    else { last.c += (rand() - 0.45) * 1.0; last.h = Math.max(last.h, last.c); last.l = Math.min(last.l, last.c); }
+    draw();
+  }
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const start = () => { if (!timer && !mq.matches) timer = setInterval(tick, 140); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  mq.addEventListener('change', () => (mq.matches ? stop() : start()));
+  draw(); start();
+})();
+</script>
 </body>
 </html>
