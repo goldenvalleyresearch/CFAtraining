@@ -14,3 +14,7 @@ __pycache__/
 # Raw SEC downloads and logs (big, and not needed on the website)
 raw/
 logs/
+
+# Weekly scan reports (contain Massive price data; keep them on the laptop)
+reports/
+cache/

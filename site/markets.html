@@ -1,377 +1,567 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markets | Golden Valley Research</title>
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* ---- "Clean research journal" look: off-white paper, dark ink, serif headings, deep green accent ---- */
   :root {
-    --paper: #faf8f3;
-    --card: #ffffff;
-    --ink: #1c1c1a;
-    --muted: #6b6a64;
-    --rule: #e4e0d6;
-    --green: #1f5c40;
-    --green-soft: #e8f0eb;
-    --radius: 10px;
+    --bg: #0A0E13; --panel: #0D1218; --line: #1C232D; --text: #E9EDF2; --muted: #B7C0CB;
+    --dim: #8D97A4; --green: #3DDC97; --red: #FF5D5D; --gold: #E8C468; --blue: #7FB2FF;
+    --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "Inter", system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-  header.page {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px 24px 4px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  h1, h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; margin: 0; }
-  h1 { font-size: 28px; letter-spacing: -0.01em; }
-  h1 span { color: var(--green); }
-  .date { color: var(--muted); font-size: 14px; }
-  .tape { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--card); margin-top: 10px; }
-  main {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px 24px 48px;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 20px;
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: 16px 16px 12px;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .card h2 { font-size: 20px; margin-bottom: 2px; }
-  .card p.note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-  .chart { grid-column: 1 / -1; }       /* full width; grows to fit the buttons */
-  #chart-box {
-    flex: none;
-    height: calc(100vh - 380px);         /* fallback; sizeChart() below fits it to your screen */
-    min-height: 420px;
-  }
-  .calendar { height: 560px; }
-  .news     { height: 560px; }
-  .widget { flex: 1; min-height: 0; }
-  .tradingview-widget-container, .tradingview-widget-container__widget { height: 100%; width: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  a { color: var(--text); text-decoration: none; }
+  a:hover { color: var(--green); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  .up { color: var(--green); } .down { color: var(--red); } .flat { color: var(--dim); }
 
-  /* ---- Quick-switch buttons above the chart ---- */
-  .groups { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
-  .group-btn {
-    border: none; background: none; cursor: pointer;
-    font: 500 13px "Inter", sans-serif; color: var(--muted);
-    padding: 5px 10px; border-radius: 6px;
-  }
-  .group-btn:hover { color: var(--ink); background: var(--paper); }
-  .group-btn.active { color: var(--green); background: var(--green-soft); }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; min-height: 32px; }
-  .chip {
-    border: 1px solid var(--rule); background: var(--card); cursor: pointer;
-    font: 500 13px "Inter", sans-serif; color: var(--ink);
-    padding: 4px 10px; border-radius: 999px;
-  }
-  .chip small { color: var(--muted); font-weight: 400; margin-left: 4px; }
-  .chip:hover { border-color: var(--green); }
-  .chip.active { background: var(--green); border-color: var(--green); color: #fff; }
-  .chip.active small { color: #d7e6dc; }
+  /* nav (same as the home page) */
+  header { border-bottom: 1px solid var(--line); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 16px 0; }
+  .brand { display: flex; align-items: center; }
+  .logo { height: 36px; width: auto; display: block; }
+  .nav-divider { width: 1px; height: 36px; background: var(--line); margin-left: -6px; }
+  @media (max-width: 700px) { .nav-divider { display: none; } }
+  .links { display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px; flex: 1 1 auto; }
+  .links a { color: var(--muted); }
+  .links a.current { color: var(--text); }
+  .btn { display: inline-block; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 4px; }
+  .btn-green { background: var(--green); color: var(--bg); }
+  .btn-green:hover { color: var(--bg); filter: brightness(1.08); }
 
-  footer {
-    max-width: 1400px; margin: 0 auto; padding: 0 24px 40px;
-    color: var(--muted); font-size: 12px;
+  /* ticker tape, built from our own data */
+  .tape-box { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .tape { display: flex; width: max-content; gap: 40px; padding: 10px 0; font-family: var(--mono); font-size: 13px; color: var(--dim); white-space: nowrap; animation: tape 40s linear infinite; }
+  .tape b { color: var(--text); font-weight: 500; margin-right: 6px; }
+  .tape-box:hover .tape { animation-play-state: paused; }
+  @keyframes tape { to { transform: translateX(-50%); } }
+
+  /* page title row */
+  .title-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-top: 24px; padding-bottom: 16px; }
+  .title-row h1 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+  .asof { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+
+  /* the three-column terminal */
+  .wide { padding: 0 24px; }
+  .terminal { display: grid; grid-template-columns: 270px minmax(0, 1fr) 280px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 32px; }
+  .col { min-width: 0; }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col-head { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--dim); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+
+  /* left: ticker groups */
+  .list { max-height: max(560px, calc(100vh - 230px)); overflow-y: auto; }
+  .group > button { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--muted); font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 16px; cursor: pointer; text-align: left; }
+  .group > button:hover { color: var(--text); }
+  .group > button .arrow { transition: transform .15s; color: var(--dim); }
+  .group.open > button .arrow { transform: rotate(90deg); }
+  .rows { display: none; }
+  .group.open .rows { display: block; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; background: none; border: 0; border-left: 2px solid transparent; padding: 7px 14px; cursor: pointer; text-align: left; color: var(--text); font-family: var(--mono); }
+  .row:hover { background: #111821; }
+  .row.active { background: #121B24; border-left-color: var(--green); }
+  .row .tk { font-size: 13px; font-weight: 500; }
+  .row .px { font-size: 13px; text-align: right; }
+  .row .nm { font: 400 11px var(--sans); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .ch { font-size: 11px; text-align: right; }
+
+  /* middle: chart */
+  .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .sym { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .sym .tk { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+  .sym .nm { color: var(--muted); font-size: 14px; }
+  .sym .px { font-family: var(--mono); font-size: 18px; }
+  .sym .ch { font-family: var(--mono); font-size: 13px; }
+  .ranges { display: flex; gap: 2px; }
+  .ranges button { background: none; border: 0; color: var(--dim); font: 500 12px var(--mono); padding: 5px 8px; border-radius: 3px; cursor: pointer; }
+  .ranges button:hover { color: var(--text); }
+  .ranges button.on { color: var(--bg); background: var(--green); }
+  .legend { font-family: var(--mono); font-size: 12px; color: var(--dim); padding: 8px 16px 0; min-height: 26px; }
+  .legend span { margin-right: 12px; }
+  #chart { height: max(560px, calc(100vh - 300px)); position: relative; }
+  #chart.measuring { cursor: crosshair; }
+  .measure-box { position: absolute; z-index: 3; pointer-events: none; display: none; border: 1px solid; }
+  .measure-box.up { background: rgba(61,220,151,0.12); border-color: rgba(61,220,151,0.6); }
+  .measure-box.down { background: rgba(255,93,93,0.12); border-color: rgba(255,93,93,0.6); }
+  .measure-tag { position: absolute; z-index: 4; pointer-events: none; display: none; transform: translateX(-50%);
+    font: 600 12px var(--mono); padding: 6px 10px; border-radius: 3px; white-space: nowrap; color: #0A0E13; line-height: 1.5; text-align: center; }
+  .measure-tag.up { background: var(--green); }
+  .measure-tag.down { background: var(--red); }
+  .measure-tag small { font-weight: 500; opacity: .8; }
+  .ind-btn.on { color: var(--bg); background: var(--green); }
+  .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg { display: flex; gap: 2px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .seg button, .ind-btn { background: none; border: 0; color: var(--dim); font: 500 12px var(--mono); padding: 5px 8px; border-radius: 3px; cursor: pointer; }
+  .seg button:hover, .ind-btn:hover { color: var(--text); }
+  .seg button.on { color: var(--bg); background: var(--green); }
+  .ind-wrap { position: relative; padding-left: 10px; border-left: 1px solid var(--line); }
+  .ind-menu { display: none; position: absolute; right: 0; top: 32px; z-index: 5; background: #10171F; border: 1px solid var(--line); padding: 8px 0; min-width: 210px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .ind-menu.open { display: block; }
+  .ind-menu label { display: flex; align-items: center; gap: 10px; padding: 6px 14px; font: 13px var(--mono); color: var(--muted); cursor: pointer; }
+  .ind-menu label:hover { color: var(--text); background: #141D27; }
+  .ind-menu .sw { width: 12px; height: 3px; border-radius: 2px; }
+  .ind-menu .note { padding: 6px 14px 2px; font: 11px var(--sans); color: var(--dim); border-top: 1px solid var(--line); margin-top: 6px; }
+  .empty { display: none; padding: 80px 16px; text-align: center; color: var(--dim); font-family: var(--mono); font-size: 13px; }
+
+  /* right: stats */
+  .stats { padding: 4px 0 12px; }
+  .stats h3 { margin: 14px 16px 6px; font: 500 11px var(--mono); letter-spacing: 0.12em; color: var(--dim); }
+  .stat { display: flex; justify-content: space-between; padding: 7px 16px; font-family: var(--mono); font-size: 13px; border-bottom: 1px solid #141B24; }
+  .stat .k { color: var(--muted); }
+  .stats .fine { margin: 14px 16px 0; font-size: 11px; line-height: 1.5; color: var(--dim); }
+
+  @media (max-width: 1100px) {
+    .terminal { grid-template-columns: 1fr; }
+    .col + .col { border-left: 0; border-top: 1px solid var(--line); }
+    .list { max-height: 320px; }
+    #chart { height: 440px; }
   }
-  footer a { color: var(--green); }
-  @media (max-width: 900px) {
-    main { grid-template-columns: 1fr; }
-    #chart-box { min-height: 420px; }
-  }
+
+  footer { border-top: 1px solid var(--line); }
+  .foot { padding-top: 32px; padding-bottom: 40px; font-size: 13px; line-height: 1.6; color: var(--dim); }
+  .foot p { margin: 0 0 10px; max-width: 900px; }
+  .foot strong { color: var(--muted); }
+  .foot a { color: var(--muted); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .tape { animation: none; } }
 </style>
 </head>
 <body>
-
-<header class="page">
-  <h1>Markets <span>Today</span></h1>
-  <div class="date" id="today"></div>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/" aria-label="Golden Valley Research, home">
+        <img class="logo" src="/images/logo.svg" alt="Golden Valley Research">
+      </a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <div class="links">
+        <a href="/portfolio.html">Model Portfolio</a>
+        <a href="/market-views.html">Market Views</a>
+        <a class="current" href="/markets.html">Markets</a>
+      </div>
+      <a class="btn btn-green" href="/portfolio.html">Follow along</a>
+    </nav>
+  </div>
 </header>
 
-<!-- 1. TICKER TAPE: the big picture at a glance -->
-<div class="tape">
-  <div class="tradingview-widget-container">
-    <div class="tradingview-widget-container__widget"></div>
-    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-    {
-      "symbols": [
-        {"proName": "AMEX:VOO",   "title": "S&P 500"},
-        {"proName": "NASDAQ:QQQ", "title": "Nasdaq 100"},
-        {"proName": "AMEX:DIA",   "title": "Dow"},
-        {"proName": "AMEX:IWM",   "title": "Russell 2000"},
-        {"proName": "NASDAQ:TLT", "title": "Long Treasuries"},
-        {"proName": "AMEX:UUP",   "title": "US Dollar"},
-        {"proName": "AMEX:GLD",   "title": "Gold"},
-        {"proName": "AMEX:USO",   "title": "Oil"},
-        {"proName": "AMEX:VIXY",  "title": "Volatility (VIXY)"}
-      ],
-      "showSymbolLogo": true,
-      "isTransparent": true,
-      "displayMode": "adaptive",
-      "colorTheme": "light",
-      "locale": "en"
-    }
-    </script>
+<div class="tape-box"><div class="tape" id="tape"></div></div>
+
+<main class="wide">
+  <div class="title-row">
+    <h1>Markets</h1>
+    <span class="asof" id="asof">Loading data...</span>
   </div>
-</div>
 
-<main>
+  <div class="terminal">
+    <!-- LEFT: ticker groups -->
+    <aside class="col">
+      <div class="col-head">TICKERS</div>
+      <div class="list" id="list"></div>
+    </aside>
 
-  <!-- 2. FULL CHART with quick-switch buttons -->
-  <section class="card chart">
-    <h2>Chart</h2>
-    <p class="note">Pick a group, then click a ticker to chart it. You can also type any ticker in the chart's top-left box.</p>
-    <div class="groups" id="groups"></div>
-    <div class="chips" id="chips"></div>
-    <div class="widget" id="chart-box"></div>
-  </section>
-
-  <!-- 3. ECONOMIC CALENDAR: Fed, CPI, jobs, GDP -->
-  <section class="card calendar">
-    <h2>Economic Calendar</h2>
-    <p class="note">US releases: Fed decisions, inflation, jobs, GDP.</p>
-    <div class="widget">
-      <div class="tradingview-widget-container">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
-        {
-          "colorTheme": "light",
-          "isTransparent": true,
-          "width": "100%",
-          "height": "100%",
-          "locale": "en",
-          "importanceFilter": "0,1",
-          "countryFilter": "us"
-        }
-        </script>
+    <!-- MIDDLE: chart -->
+    <section class="col">
+      <div class="chart-head">
+        <div class="sym">
+          <span class="tk" id="s-tk">—</span>
+          <span class="nm" id="s-nm"></span>
+          <span class="px" id="s-px"></span>
+          <span class="ch" id="s-ch"></span>
+        </div>
+        <div class="tools">
+          <div class="ranges" id="ranges">
+            <button data-r="1M">1M</button><button data-r="3M">3M</button><button data-r="6M">6M</button>
+            <button data-r="YTD">YTD</button><button data-r="1Y" class="on">1Y</button>
+            <button data-r="5Y">5Y</button><button data-r="ALL">ALL</button>
+          </div>
+          <div class="seg" id="interval" title="Candle size">
+            <button data-i="D" class="on">D</button><button data-i="W">W</button><button data-i="M">M</button>
+          </div>
+          <div class="ind-wrap">
+            <button class="ind-btn" id="measure-btn" type="button" title="Click a start candle, then an end candle. Shortcut: Shift + click. Esc clears.">MEASURE</button>
+            <button class="ind-btn" id="ind-btn" type="button">INDICATORS ▾</button>
+            <div class="ind-menu" id="ind-menu"></div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+      <div class="legend" id="legend"></div>
+      <div id="chart"></div>
+      <div class="empty" id="empty">No data for this ticker yet.</div>
+    </section>
 
-  <!-- 4. NEWS: market headlines -->
-  <section class="card news">
-    <h2>Headlines</h2>
-    <p class="note">Top market stories.</p>
-    <div class="widget">
-      <div class="tradingview-widget-container">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
-        {
-          "feedMode": "all_symbols",
-          "isTransparent": true,
-          "displayMode": "regular",
-          "width": "100%",
-          "height": "100%",
-          "colorTheme": "light",
-          "locale": "en"
-        }
-        </script>
+    <!-- RIGHT: stats for the charted ticker -->
+    <aside class="col">
+      <div class="col-head">STATS</div>
+      <div class="stats">
+        <h3>PERFORMANCE</h3>
+        <div class="stat"><span class="k">1 Day</span><span id="st-d1">—</span></div>
+        <div class="stat"><span class="k">5 Day</span><span id="st-d5">—</span></div>
+        <div class="stat"><span class="k">1 Month</span><span id="st-m1">—</span></div>
+        <div class="stat"><span class="k">3 Month</span><span id="st-m3">—</span></div>
+        <div class="stat"><span class="k">YTD</span><span id="st-ytd">—</span></div>
+        <div class="stat"><span class="k">1 Year</span><span id="st-y1">—</span></div>
+        <h3>ANNUALIZED</h3>
+        <div class="stat"><span class="k">3 Year</span><span id="st-a3">—</span></div>
+        <div class="stat"><span class="k">5 Year</span><span id="st-a5">—</span></div>
+        <div class="stat"><span class="k">7 Year</span><span id="st-a7">—</span></div>
+        <p class="fine">Price returns, not including dividends. "—" means not enough history.</p>
       </div>
-    </div>
-  </section>
-
+    </aside>
+  </div>
 </main>
 
 <footer>
-  Market data and charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a>.
-  Some quotes may be delayed. For education only, not investment advice.
+  <div class="wrap foot">
+    <p><strong>Educational purposes only.</strong> Nothing on this site is investment advice or a recommendation to buy or sell any security. Prices are end-of-day and may be delayed.</p>
+    <p>Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts</a>.</p>
+    <p>&copy; <span id="year"></span> Golden Valley Research</p>
+  </div>
 </footer>
 
+<script src="/js/vendor/lightweight-charts.js"></script>
 <script>
-  // =====================================================================
-  // THE TICKER LISTS: edit here to change the buttons above the chart.
-  //   s = TradingView symbol,  d = description shown on the page
-  // =====================================================================
-  const GROUPS = [
-    { title: "My Watchlist", compact: true, symbols: [
-      { s: "NYSE:ASX",    d: "ASE Technology",        t: "ASX"  },
-      { s: "NYSE:BB",     d: "BlackBerry",            t: "BB"   },
-      { s: "NYSE:COHR",   d: "Coherent",              t: "COHR" },
-      { s: "NASDAQ:CYPH", d: "Cypherpunk Technologies", t: "CYPH" },
-      { s: "NASDAQ:EDRY", d: "EuroDry",               t: "EDRY" },
-      { s: "NASDAQ:FEIM", d: "Frequency Electronics", t: "FEIM" },
-      { s: "NASDAQ:FRSH", d: "Freshworks",            t: "FRSH" },
-      { s: "INFQ",        d: "Infleqtion",            t: "INFQ" },
-      { s: "NASDAQ:INTC", d: "Intel",                 t: "INTC" },
-      { s: "NASDAQ:MCHP", d: "Microchip Technology",  t: "MCHP" },
-      { s: "NASDAQ:MNOV", d: "MediciNova",            t: "MNOV" },
-      { s: "MXL",         d: "MaxLinear",             t: "MXL"  },
-      { s: "NASDAQ:NBIS", d: "Nebius Group",          t: "NBIS" },
-      { s: "OTC:NLST",    d: "Netlist",               t: "NLST" },
-      { s: "NASDAQ:NVDA", d: "Nvidia",                t: "NVDA" },
-      { s: "NASDAQ:OABI", d: "OmniAb",                t: "OABI" },
-      { s: "NASDAQ:ON",   d: "ON Semiconductor",      t: "ON"   },
-      { s: "NASDAQ:ONDS", d: "Ondas",                 t: "ONDS" },
-      { s: "NASDAQ:PENG", d: "Penguin Solutions",     t: "PENG" },
-      { s: "NYSE:PKX",    d: "POSCO Holdings",        t: "PKX"  },
-      { s: "NYSE:PLD",    d: "Prologis",              t: "PLD"  },
-      { s: "NASDAQ:SEZL", d: "Sezzle",                t: "SEZL" },
-      { s: "NASDAQ:SIMO", d: "Silicon Motion",        t: "SIMO" },
-      { s: "NASDAQ:SNDK", d: "Sandisk",               t: "SNDK" },
-      { s: "NASDAQ:STIM", d: "Neuronetics",           t: "STIM" },
-      { s: "NYSE:TSM",    d: "Taiwan Semiconductor",  t: "TSM"  },
-      { s: "NASDAQ:WDC",  d: "Western Digital",       t: "WDC"  }
-    ]},
-    { title: "US Indexes", symbols: [
-      { s: "AMEX:VOO",   d: "S&P 500",       t: "VOO"  },
-      { s: "NASDAQ:QQQ", d: "Nasdaq 100",    t: "QQQ"  },
-      { s: "AMEX:DIA",   d: "Dow Jones",     t: "DIA"  },
-      { s: "AMEX:IWM",   d: "Russell 2000",  t: "IWM"  },
-      { s: "AMEX:MDY",   d: "S&P 400 Mid",   t: "MDY"  },
-      { s: "AMEX:VIXY",  d: "Volatility",    t: "VIXY" }
-    ]},
-    { title: "Sectors", symbols: [
-      { s: "AMEX:XLK",  d: "Technology",        t: "XLK"  },
-      { s: "AMEX:XLC",  d: "Communication",     t: "XLC"  },
-      { s: "AMEX:XLY",  d: "Cons. Discretionary", t: "XLY" },
-      { s: "AMEX:XLF",  d: "Financials",        t: "XLF"  },
-      { s: "AMEX:XLV",  d: "Health Care",       t: "XLV"  },
-      { s: "AMEX:XLI",  d: "Industrials",       t: "XLI"  },
-      { s: "AMEX:XLE",  d: "Energy",            t: "XLE"  },
-      { s: "AMEX:XLP",  d: "Cons. Staples",     t: "XLP"  },
-      { s: "AMEX:XLU",  d: "Utilities",         t: "XLU"  },
-      { s: "AMEX:XLB",  d: "Materials",         t: "XLB"  },
-      { s: "AMEX:XLRE", d: "Real Estate",       t: "XLRE" }
-    ]},
-    { title: "Fixed Income", symbols: [
-      { s: "FRED:DGS2",   d: "2-Year yield",       t: "2Y"  },
-      { s: "FRED:DGS10",  d: "10-Year yield",      t: "10Y" },
-      { s: "FRED:DGS30",  d: "30-Year yield",      t: "30Y" },
-      { s: "NASDAQ:SHY",  d: "Short Treasuries",   t: "SHY" },
-      { s: "NASDAQ:IEF",  d: "7-10Y Treasuries",   t: "IEF" },
-      { s: "NASDAQ:TLT",  d: "20+Y Treasuries",    t: "TLT" },
-      { s: "AMEX:LQD",    d: "Inv-grade corporates", t: "LQD" },
-      { s: "AMEX:HYG",    d: "High-yield corporates", t: "HYG" }
-    ]},
-    { title: "Global", symbols: [
-      { s: "AMEX:VGK",  d: "Europe",          t: "VGK"  },
-      { s: "AMEX:EWJ",  d: "Japan",           t: "EWJ"  },
-      { s: "AMEX:FXI",  d: "China",           t: "FXI"  },
-      { s: "AMEX:EEM",  d: "Emerging mkts",   t: "EEM"  },
-      { s: "AMEX:EWU",  d: "United Kingdom",  t: "EWU"  },
-      { s: "AMEX:INDA", d: "India",           t: "INDA" }
-    ]},
-    { title: "Commodities & FX", symbols: [
-      { s: "AMEX:GLD",  d: "Gold",              t: "GLD" },
-      { s: "AMEX:SLV",  d: "Silver",            t: "SLV" },
-      { s: "AMEX:USO",  d: "Crude oil",         t: "USO" },
-      { s: "AMEX:DBC",  d: "Broad commodities", t: "DBC" },
-      { s: "AMEX:UUP",  d: "US Dollar",         t: "UUP" },
-      { s: "FX:EURUSD", d: "Euro / Dollar",     t: "EUR/USD" }
-    ]}
-  ];
+document.getElementById('year').textContent = new Date().getFullYear();
 
-  // ---- Build a TradingView widget inside a box (used for the chart)
-  function tvWidget(box, scriptName, config) {
-    box.innerHTML = "";
-    const container = document.createElement("div");
-    container.className = "tradingview-widget-container";
-    const inner = document.createElement("div");
-    inner.className = "tradingview-widget-container__widget";
-    const script = document.createElement("script");
-    script.type = "text/javascript";
-    script.src = "https://s3.tradingview.com/external-embedding/" + scriptName;
-    script.async = true;
-    script.innerHTML = JSON.stringify(config);
-    container.appendChild(inner);
-    container.appendChild(script);
-    box.appendChild(container);
-  }
+const tiny = x => Math.abs(x) < 0.00005;   // rounds to 0.00%
+const pct = x => x == null ? '—' : tiny(x) ? '0.00%' : (x > 0 ? '+' : '') + (x * 100).toFixed(2) + '%';
+const cls = x => x == null || tiny(x) ? 'flat' : x > 0 ? 'up' : 'down';
+const num = x => x == null ? '—' : x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const $ = id => document.getElementById(id);
 
-  // ---- The chart: rebuilt whenever a ticker button is clicked
-  let currentSymbol = "AMEX:VOO";
-  function loadChart(symbol) {
-    currentSymbol = symbol;
-    tvWidget(document.getElementById("chart-box"), "embed-widget-advanced-chart.js", {
-      autosize: true,
-      symbol: symbol,
-      interval: "D",
-      timezone: "America/Chicago",
-      theme: "light",
-      style: "1",
-      locale: "en",
-      allow_symbol_change: true,
-      calendar: false,
-      hide_side_toolbar: false,   // keeps the left drawing toolbar (measure/ruler, lines, etc.)
-      support_host: "https://www.tradingview.com"
-    });
-    document.querySelectorAll(".chip").forEach(c =>
-      c.classList.toggle("active", c.dataset.symbol === symbol));
-  }
+let DATA = null, current = null, daily = [], bars = [], rangeKey = '1Y', interval = 'D';
+const barCache = {};
 
-  // ---- Group tabs + ticker buttons above the chart
-  function showGroup(index) {
-    document.querySelectorAll(".group-btn").forEach((b, i) =>
-      b.classList.toggle("active", i === index));
-    const chips = document.getElementById("chips");
-    chips.innerHTML = "";
-    GROUPS[index].symbols.forEach(sym => {
-      const chip = document.createElement("button");
-      chip.className = "chip" + (sym.s === currentSymbol ? " active" : "");
-      chip.dataset.symbol = sym.s;
-      chip.innerHTML = GROUPS[index].compact ? sym.t : sym.t + "<small>" + sym.d + "</small>";
-      chip.title = sym.d;   // full name shows when you hover
-      chip.addEventListener("click", () => loadChart(sym.s));
-      chips.appendChild(chip);
-    });
-  }
+// ---- Saved choices (per visitor, this browser only)
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-  const groupBar = document.getElementById("groups");
-  GROUPS.forEach((g, i) => {
-    const btn = document.createElement("button");
-    btn.className = "group-btn";
-    btn.textContent = g.title;
-    btn.addEventListener("click", () => showGroup(i));
-    groupBar.appendChild(btn);
+// ---- Chart setup (dark terminal colors)
+const chart = LightweightCharts.createChart($('chart'), {
+  autoSize: true,
+  layout: { background: { type: 'solid', color: '#0D1218' }, textColor: '#8D97A4', fontFamily: "'JetBrains Mono', monospace", fontSize: 11 },
+  grid: { vertLines: { color: '#141B24' }, horzLines: { color: '#141B24' } },
+  rightPriceScale: { borderColor: '#1C232D', scaleMargins: { top: 0.08, bottom: 0.25 } },
+  timeScale: { borderColor: '#1C232D' },
+  crosshair: { mode: 0 },
+});
+const candles = chart.addCandlestickSeries({
+  upColor: '#3DDC97', downColor: '#FF5D5D', borderVisible: false,
+  wickUpColor: '#3DDC97', wickDownColor: '#FF5D5D',
+});
+const volume = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
+chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+
+// ---- Indicators: edit this list to add more.
+//   Periods count candles, so on weekly candles "SMA 200" is the 200-week average.
+const INDICATORS = [
+  { id: 'sma20',  label: 'SMA 20',  color: '#7FB2FF', kind: 'sma', n: 20 },
+  { id: 'sma50',  label: 'SMA 50',  color: '#E8C468', kind: 'sma', n: 50 },
+  { id: 'sma200', label: 'SMA 200', color: '#FF9F43', kind: 'sma', n: 200 },
+  { id: 'ema9',   label: 'EMA 9',   color: '#4FD1C5', kind: 'ema', n: 9 },
+  { id: 'ema21',  label: 'EMA 21',  color: '#B48CFF', kind: 'ema', n: 21 },
+  { id: 'bb',     label: 'Bollinger (20, 2)', color: '#8D97A4', kind: 'bb', n: 20 },
+  { id: 'vol',    label: 'Volume',  color: '#3A4552', kind: 'vol' },
+];
+let active = new Set(load('gvr.ind', ['sma50', 'vol']));
+const lineOpts = color => ({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+INDICATORS.forEach(ind => {
+  if (ind.kind === 'sma' || ind.kind === 'ema') ind.series = [chart.addLineSeries(lineOpts(ind.color))];
+  if (ind.kind === 'bb') ind.series = [0, 1].map(() => chart.addLineSeries({ ...lineOpts(ind.color), lineWidth: 1, lineStyle: 2 }));
+  ind.values = [];
+});
+
+function sma(closes, n) {
+  const out = []; let sum = 0;
+  closes.forEach((c, i) => { sum += c; if (i >= n) sum -= closes[i - n]; out.push(i >= n - 1 ? sum / n : null); });
+  return out;
+}
+function ema(closes, n) {
+  const out = [], k = 2 / (n + 1); let e = null;
+  closes.forEach((c, i) => {
+    if (i < n - 1) return out.push(null);
+    e = i === n - 1 ? closes.slice(0, n).reduce((a, b) => a + b) / n : c * k + e * (1 - k);
+    out.push(e);
   });
-
-  // ---- Fit the chart to the screen: when you're scrolled to the top, the chart's
-  //      bottom edge (the date axis) and the top of the boxes below are just visible.
-  const PEEK = 90;   // pixels left at the bottom of the screen for the next section
-  function sizeChart() {
-    const box = document.getElementById("chart-box");
-    const top = box.getBoundingClientRect().top + window.scrollY;
-    box.style.height = Math.max(420, window.innerHeight - top - PEEK) + "px";
-  }
-  window.addEventListener("resize", sizeChart);
-  document.getElementById("groups").addEventListener("click", () => sizeChart());
-
-  // ---- Start: My Watchlist buttons showing, S&P 500 charted
-  showGroup(0);
-  loadChart(currentSymbol);
-  sizeChart();
-  document.fonts && document.fonts.ready.then(sizeChart);   // re-fit once fonts finish loading
-  // The ticker tape loads a moment later and pushes the chart down, so re-fit when its height changes
-  if (window.ResizeObserver) new ResizeObserver(() => sizeChart()).observe(document.querySelector(".tape"));
-
-  // ---- Today's date in the header
-  document.getElementById("today").textContent = new Date().toLocaleDateString("en-US", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric"
+  return out;
+}
+function bands(closes, n, mult) {
+  const mid = sma(closes, n);
+  return closes.map((_, i) => {
+    if (mid[i] == null) return null;
+    let v = 0; for (let j = i - n + 1; j <= i; j++) v += (closes[j] - mid[i]) ** 2;
+    const sd = Math.sqrt(v / n);
+    return [mid[i] + mult * sd, mid[i] - mult * sd];
   });
+}
+const toLine = vals => vals.map((v, i) => v == null ? null : { time: bars[i][0], value: v }).filter(Boolean);
+
+function drawIndicators() {
+  const closes = bars.map(b => b[4]);
+  INDICATORS.forEach(ind => {
+    const on = active.has(ind.id);
+    if (ind.kind === 'vol') return volume.applyOptions({ visible: on });
+    if (ind.kind === 'sma' || ind.kind === 'ema') {
+      ind.values = (ind.kind === 'sma' ? sma : ema)(closes, ind.n);
+      ind.series[0].setData(on ? toLine(ind.values) : []);
+    }
+    if (ind.kind === 'bb') {
+      ind.values = bands(closes, ind.n, 2);
+      ind.series[0].setData(on ? toLine(ind.values.map(v => v && v[0])) : []);
+      ind.series[1].setData(on ? toLine(ind.values.map(v => v && v[1])) : []);
+    }
+  });
+}
+function buildIndicatorMenu() {
+  $('ind-menu').innerHTML = INDICATORS.map(ind => `
+    <label><input type="checkbox" data-id="${ind.id}" ${active.has(ind.id) ? 'checked' : ''}>
+      <span class="sw" style="background:${ind.color}"></span>${ind.label}</label>`).join('') +
+    '<div class="note">Periods count candles: on weekly, SMA 200 = 200-week average.</div>';
+  $('ind-menu').addEventListener('change', e => {
+    const id = e.target.dataset.id;
+    e.target.checked ? active.add(id) : active.delete(id);
+    save('gvr.ind', [...active]);
+    drawIndicators();
+    showLegend(bars.length - 1);
+  });
+  $('ind-btn').addEventListener('click', e => { e.stopPropagation(); $('ind-menu').classList.toggle('open'); });
+  document.addEventListener('click', e => { if (!e.target.closest('.ind-wrap')) $('ind-menu').classList.remove('open'); });
+}
+
+// ---- Daily, weekly or monthly candles (built from the daily data)
+function group(dailyBars, mode) {
+  if (mode === 'D') return dailyBars;
+  const out = [];
+  const keyOf = d => {
+    const dt = new Date(d + 'T00:00:00');
+    if (mode === 'M') return d.slice(0, 7);
+    const monday = new Date(dt); monday.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    return monday.toISOString().slice(0, 10);
+  };
+  let key = null;
+  dailyBars.forEach(b => {
+    const k = keyOf(b[0]);
+    if (k !== key) { out.push([b[0], b[1], b[2], b[3], b[4], b[5]]); key = k; }
+    else { const o = out[out.length - 1]; o[2] = Math.max(o[2], b[2]); o[3] = Math.min(o[3], b[3]); o[4] = b[4]; o[5] += b[5]; }
+  });
+  return out;
+}
+$('interval').addEventListener('click', e => {
+  const i = e.target.dataset.i;
+  if (!i || i === interval) return;
+  interval = i;
+  document.querySelectorAll('#interval button').forEach(b => b.classList.toggle('on', b.dataset.i === i));
+  draw();
+});
+
+// ---- Legend: OHLC and indicator values under the mouse, or the latest candle
+function showLegend(i) {
+  const b = bars[i];
+  if (!b) { $('legend').innerHTML = ''; return; }
+  let html = `<span>${b[0]}</span><span>O ${num(b[1])}</span><span>H ${num(b[2])}</span>` +
+             `<span>L ${num(b[3])}</span><span>C ${num(b[4])}</span>`;
+  INDICATORS.forEach(ind => {
+    if (!active.has(ind.id) || !ind.values || ind.kind === 'vol') return;
+    const v = ind.values[i];
+    const txt = ind.kind === 'bb' ? (v ? num(v[0]) + ' / ' + num(v[1]) : '—') : num(v);
+    html += `<span style="color:${ind.color}">${ind.label.replace(' (20, 2)', '')} ${txt}</span>`;
+  });
+  $('legend').innerHTML = html;
+}
+chart.subscribeCrosshairMove(p => {
+  if (!p.time) return showLegend(bars.length - 1);
+  showLegend(bars.findIndex(b => b[0] === p.time));
+});
+
+// ---- Measure tool: click a start candle, then an end candle (close to close).
+//   Shift + click starts a measurement without pressing the button. Esc clears.
+const mBox = document.createElement('div'); mBox.className = 'measure-box';
+const mTag = document.createElement('div'); mTag.className = 'measure-tag';
+$('chart').append(mBox, mTag);
+let measuring = false, mA = null, mB = null, mHover = null, mLoop = null;
+
+function setMeasuring(on) {
+  measuring = on;
+  $('measure-btn').classList.toggle('on', on);
+  $('chart').classList.toggle('measuring', on);
+}
+function clearMeasure() {
+  mA = mB = mHover = null;
+  mBox.style.display = mTag.style.display = 'none';
+  cancelAnimationFrame(mLoop); mLoop = null;
+}
+function renderMeasure() {
+  const end = mB != null ? mB : mHover;
+  if (mA == null || end == null || !bars[mA] || !bars[end]) { mBox.style.display = mTag.style.display = 'none'; return; }
+  const i = Math.min(mA, end), j = Math.max(mA, end);
+  const ts = chart.timeScale();
+  const x1 = ts.timeToCoordinate(bars[i][0]), x2 = ts.timeToCoordinate(bars[j][0]);
+  const p1 = bars[i][4], p2 = bars[j][4];
+  const y1 = candles.priceToCoordinate(p1), y2 = candles.priceToCoordinate(p2);
+  if ([x1, x2, y1, y2].some(v => v == null)) { mBox.style.display = mTag.style.display = 'none'; return; }
+  const chg = p2 / p1 - 1, dir = chg >= 0 ? 'up' : 'down';
+  let hi = -Infinity, lo = Infinity;
+  for (let k = i; k <= j; k++) { hi = Math.max(hi, bars[k][2]); lo = Math.min(lo, bars[k][3]); }
+  const days = Math.round((new Date(bars[j][0]) - new Date(bars[i][0])) / 864e5);
+  const n = j - i, unit = { D: 'bar', W: 'week', M: 'month' }[interval];
+  mBox.className = 'measure-box ' + dir;
+  mTag.className = 'measure-tag ' + dir;
+  Object.assign(mBox.style, { display: 'block', left: Math.min(x1, x2) + 'px', width: Math.max(1, Math.abs(x2 - x1)) + 'px',
+                              top: Math.min(y1, y2) + 'px', height: Math.max(1, Math.abs(y2 - y1)) + 'px' });
+  mTag.innerHTML = `${pct(chg)} &nbsp;(${chg >= 0 ? '+' : '−'}$${num(Math.abs(p2 - p1))})<br>` +
+    `<small>${n} ${unit}${n === 1 ? '' : 's'} · ${days} days · ${bars[i][0]} → ${bars[j][0]}</small><br>` +
+    `<small>High ${num(hi)} · Low ${num(lo)}</small>`;
+  const top = chg >= 0 ? Math.min(y1, y2) - 70 : Math.max(y1, y2) + 8;
+  Object.assign(mTag.style, { display: 'block', left: ((x1 + x2) / 2) + 'px', top: Math.max(4, top) + 'px' });
+}
+function loopMeasure() { renderMeasure(); mLoop = requestAnimationFrame(loopMeasure); }   // keeps the box on the candles while you zoom or pan
+
+$('measure-btn').addEventListener('click', () => {
+  if (measuring || mA != null) { setMeasuring(false); clearMeasure(); }
+  else setMeasuring(true);
+});
+$('chart').addEventListener('click', e => {
+  const rect = $('chart').getBoundingClientRect();
+  const t = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+  if (!t || (!measuring && !e.shiftKey)) return;
+  const idx = bars.findIndex(b => b[0] === t);
+  if (idx < 0) return;
+  if (mA == null || mB != null) { clearMeasure(); mA = idx; setMeasuring(true); if (!mLoop) loopMeasure(); }
+  else { mB = idx; setMeasuring(false); }
+});
+chart.subscribeCrosshairMove(p => { if (mA != null && mB == null && p.time) mHover = bars.findIndex(b => b[0] === p.time); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMeasuring(false); clearMeasure(); } });
+
+// ---- Visible range buttons
+function applyRange() {
+  if (!bars.length) return;
+  if (rangeKey === 'ALL') return chart.timeScale().fitContent();
+  const lastDay = bars[bars.length - 1][0];
+  const from = new Date(daily[daily.length - 1][0] + 'T00:00:00');
+  if (rangeKey === 'YTD') from.setMonth(0, 1);
+  else {
+    const n = parseInt(rangeKey, 10);
+    if (rangeKey.endsWith('M')) from.setMonth(from.getMonth() - n);
+    else from.setFullYear(from.getFullYear() - n);
+  }
+  chart.timeScale().setVisibleRange({ from: from.toISOString().slice(0, 10), to: lastDay });
+}
+$('ranges').addEventListener('click', e => {
+  const r = e.target.dataset.r;
+  if (!r) return;
+  rangeKey = r;
+  document.querySelectorAll('#ranges button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  resetScales();
+  applyRange();
+});
+
+// Turn price auto-fitting back on (dragging the price axis switches it off)
+function resetScales() {
+  chart.priceScale('right').applyOptions({ autoScale: true });
+  chart.priceScale('vol').applyOptions({ autoScale: true });
+}
+
+// ---- Draw the current ticker with the current candle size
+function draw() {
+  clearMeasure(); setMeasuring(false);
+  bars = group(daily, interval);
+  candles.setData(bars.map(b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] })));
+  volume.setData(bars.map(b => ({ time: b[0], value: b[5], color: b[4] >= b[1] ? 'rgba(61,220,151,0.35)' : 'rgba(255,93,93,0.35)' })));
+  drawIndicators();
+  resetScales();
+  applyRange();
+  showLegend(bars.length - 1);
+}
+
+// ---- Load one ticker into the chart and stats panel
+async function select(t) {
+  const info = findInfo(t);
+  if (!info) return;
+  current = t;
+  history.replaceState(null, '', '#' + t);
+  document.querySelectorAll('.row').forEach(r => r.classList.toggle('active', r.dataset.t === t));
+
+  $('s-tk').textContent = t;
+  $('s-nm').textContent = info.name;
+  $('s-px').textContent = info.missing ? '' : num(info.price);
+  $('s-ch').textContent = info.missing ? '' : pct(info.chg);
+  $('s-ch').className = 'ch ' + cls(info.chg);
+  const st = info.stats || {};
+  for (const k of ['d1', 'd5', 'm1', 'm3', 'ytd', 'y1', 'a3', 'a5', 'a7']) {
+    const el = $('st-' + k);
+    el.textContent = pct(st[k]);
+    el.className = cls(st[k]);
+  }
+
+  if (info.missing) { showEmpty(true); return; }
+  try {
+    if (!barCache[t]) barCache[t] = (await (await fetch('/data/bars/' + t + '.json')).json()).bars;
+  } catch (e) { showEmpty(true); return; }
+  if (current !== t) return;   // the user clicked something else while loading
+  showEmpty(false);
+  daily = barCache[t];
+  draw();
+}
+function showEmpty(on) {
+  $('chart').style.display = on ? 'none' : '';
+  $('empty').style.display = on ? 'block' : 'none';
+  if (on) $('legend').innerHTML = '';
+}
+function findInfo(t) {
+  for (const g of DATA.groups) for (const s of g.symbols) if (s.t === t) return s;
+  return DATA.tape.find(s => s.t === t);
+}
+
+// ---- Build the tape and the ticker list from markets.json
+function buildTape() {
+  const items = DATA.tape.filter(s => !s.missing).map(s =>
+    `<span><b>${s.name}</b>${num(s.price)} <span class="${cls(s.chg)}">${pct(s.chg)}</span></span>`).join('');
+  $('tape').innerHTML = items + items;   // twice, so the loop is seamless
+}
+function buildList() {
+  $('list').innerHTML = DATA.groups.map(g => `
+    <div class="group">
+      <button type="button"><span>${g.title}</span><span class="arrow">▸</span></button>
+      <div class="rows">${g.symbols.map(s => `
+        <button type="button" class="row" data-t="${s.t}" title="${s.name}">
+          <span class="tk">${s.t}</span><span class="px">${s.missing ? '—' : num(s.price)}</span>
+          <span class="nm">${s.name}</span><span class="ch ${cls(s.chg)}">${s.missing ? 'no data' : pct(s.chg)}</span>
+        </button>`).join('')}
+      </div>
+    </div>`).join('');
+  $('list').addEventListener('click', e => {
+    const row = e.target.closest('.row');
+    if (row) return select(row.dataset.t);
+    const head = e.target.closest('.group > button');
+    if (head) head.parentElement.classList.toggle('open');
+  });
+}
+
+// ---- Start
+(async () => {
+  buildIndicatorMenu();
+  try {
+    DATA = await (await fetch('/data/markets.json', { cache: 'no-cache' })).json();
+  } catch (e) {
+    $('asof').textContent = 'Market data unavailable right now.';
+    return;
+  }
+  const d = DATA.asOf ? new Date(DATA.asOf + 'T00:00:00') : null;
+  $('asof').textContent = d ? 'CLOSE OF ' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase() : '';
+  buildTape();
+  buildList();
+  const start = decodeURIComponent(location.hash.slice(1)) || 'VOO';
+  const target = findInfo(start) ? start : 'VOO';
+  document.querySelectorAll('.group').forEach(g => {   // open the group that holds the starting ticker
+    if (g.querySelector(`.row[data-t="${target}"]`)) g.classList.add('open');
+  });
+  select(target);
+  const row = document.querySelector(`.row[data-t="${target}"]`);   // scroll the list to it
+  if (row) $('list').scrollTop = row.offsetTop - $('list').offsetTop - 120;
+})();
 </script>
-
 </body>
 </html>
